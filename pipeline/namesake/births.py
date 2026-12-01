@@ -82,6 +82,11 @@ COUNTRIES = {
         Register("pesel_m", registers.pesel, 2, None, "M"),
         Register("pesel_f", registers.pesel, 2, None, "F"))),
     "fi": Country("FIN", "Finland", (Register("dvv", registers.dvv, 5, None),)),
+    # Belgium's 2017 lists drop a name from any of 588 municipalities where under 5 hold it, so a name can
+    # hide up to 4 x 588 people per sex. They hold 8.85M of the 11,322,088 legal residents on 1 Jan 2017 (Statbel).
+    "be": Country("BEL", "Belgium", (
+        Register("statbel_f", registers.statbel, 4 * 588 + 1, None, "F"),
+        Register("statbel_m", registers.statbel, 4 * 588 + 1, None, "M")), "medium", total=11_322_088),
 }
 
 

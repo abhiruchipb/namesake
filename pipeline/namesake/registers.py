@@ -189,3 +189,34 @@ def cso(path: Path):
         for stat, _, _, year, _, name, _, value in rows:
             if stat.endswith("C01") and name and (n := _int(value)):
                 yield int(year), "M" if stat.startswith("VSA50") else "F", name, n
+
+
+DIA_FIXES = {"Bj÷rn": "Björn", "EsmÚ": "Esmé", "ZoÚ": "Zoé", "KÅwhai": "Kōwhai"}  # Latin-1 / macron bytes read as cp850
+
+
+def dia(path: Path):
+    """DIA, New Zealand 1900+: babies per first name, year and sex (Year,Sex,Name,Count), 10+ a year.
+    Saved in code page 850; a few rows carry other encodings, mended in DIA_FIXES."""
+    with open(path, encoding="cp850", newline="") as f:
+        rows = csv.reader(f)
+        next(rows)
+        for year, sex, name, n in rows:
+            if name and (n := _int(n)):
+                yield int(year), sex, DIA_FIXES.get(name, name), n
+
+
+def statbel(path: Path):
+    """Statbel, Belgium: residents on 1 Jan 2017 per first name and municipality, one file per sex
+    (sheet TA_POP_2017_F / _M). A name is left out of any municipality where under 5 hold it. A snapshot."""
+    wb = openpyxl.load_workbook(path, read_only=True)
+    try:
+        ws = wb.worksheets[0]
+        sex = ws.title[-1]
+        totals: dict[str, int] = {}
+        for r in ws.iter_rows(min_row=2, max_col=5, values_only=True):
+            if r[3] and (n := _int(r[4])):
+                totals[str(r[3])] = totals.get(str(r[3]), 0) + n
+    finally:
+        wb.close()
+    for name, n in totals.items():
+        yield None, sex, name, n

@@ -2,7 +2,7 @@
 
 How unique is your first name? Type it and see roughly how many people alive share it.
 
-Status: **First names, India and World (13 countries, 2.27B people): command line + pixel-garden web app with share cards.** Method: [docs/methodology.md](docs/methodology.md).
+Status: **First names, India and World (14 countries, 2.29B people): command line + pixel-garden web app with share cards.** Method: [docs/methodology.md](docs/methodology.md).
 Data: [data/SOURCES.md](data/SOURCES.md).
 
 ## Setup
@@ -41,16 +41,17 @@ download fine with `curl -L <url> -o <file>`.
 | https://api.dane.gov.pl/resources/1159669,lista-imion-meskich-w-rejestrze-pesel-stan-na-20012026-imie-pierwsze/file | `pesel_imiona_m_2026.xlsx` (Poland, men) |
 | https://api.dane.gov.pl/resources/1159670,lista-imion-zenskich-w-rejestrze-pesel-stan-na-20012026-imie-pierwsze/file | `pesel_imiona_f_2026.xlsx` (Poland, women) |
 | https://avoindata.suomi.fi/data/dataset/57282ad6-3ab1-48fb-983a-8aba5ff8d29a/resource/08c89936-a230-42e9-a9fc-288632e234f5/download/etunimitilasto-2026-08-04-dvv.xlsx | `dvv_etunimet_2026-08-04.xlsx` (Finland) |
+| https://statbel.fgov.be/en/open-data/first-names-total-population-municipality (2017, in a browser) | `TA_POP_2017_F.xlsx`, `TA_POP_2017_M.xlsx` (Belgium) |
 | (made by a script, ~1 hour) | `mh_cet_first_names.csv`: from `pipeline/`, `pip install -e ".[cet]"`, then `python scripts/cet_names.py ../data/raw` (Maharashtra under-25 first names; optional) |
 | (made by a script, a few minutes) | `dl_ews_first_names.csv`: from `pipeline/`, with the same `[cet]` extra, `python scripts/dl_ews_names.py ../data/raw` (Delhi first names, ages 0-13; optional) |
-| (made by a script, ~10 minutes) | `neet_up_first_names.csv`: from `pipeline/`, with the `[cet]` extra, `python scripts/neet_names.py up ../data/raw` (UP under-25 first names from NEET counselling lists; optional). Same for MP and Jharkhand: `neet_names.py mp` / `jh` -> `neet_mp_first_names.csv` / `neet_jh_first_names.csv` |
+| (made by a script, ~10 minutes) | `neet_up_first_names.csv`: from `pipeline/`, with the `[cet]` extra, `python scripts/neet_names.py up ../data/raw` (UP under-25 first names from NEET counselling lists; optional). Same for MP, Jharkhand and Tamil Nadu: `neet_names.py mp` / `jh` / `tn` -> `neet_<state>_first_names.csv`. Lists without sex are split by name; `neet_names.py resplit <file> ../data/raw` redoes that on an existing file |
 
 ## Build and query
 
 ```sh
-python -m namesake build                    # us, in, uk, ca, fr, es, ar, br, ch, at, ie, pl, fi, then world (or one: `build fr`); pins checksums
-python -m namesake Emma                     # US (also --country in / uk / ca / fr / es / ar / br / ch / at / ie / pl / fi / world)
-python -m namesake --country world Priya    # all 13 countries; the web app shows India and World
+python -m namesake build                    # us, in, uk, ca, fr, es, ar, br, ch, at, ie, pl, fi, be, then world (or one: `build fr`); pins checksums
+python -m namesake Emma                     # US (also --country in / uk / ca / fr / es / ar / br / ch / at / ie / pl / fi / be / world)
+python -m namesake --country world Priya    # all 14 countries; the web app shows India and World
 # Another country with an official name list: a reader in registers.py, a line in births.COUNTRIES,
 # a Source in sources.py. World, the CLI, export and the page's "across N countries" pick it up.
 python -m pytest             # real-data anchors run once the index is built

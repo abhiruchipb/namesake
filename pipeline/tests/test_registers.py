@@ -131,3 +131,20 @@ def test_cso_keeps_counts_not_ranks_and_skips_blanks(tmp_path):
             '"VSA60C01","Count","1964","1964","1","Éabha","Number",""\n')
     (tmp_path / "ie.csv").write_text(head + body, encoding="utf-8")
     assert list(registers.cso(tmp_path / "ie.csv")) == [(2025, "F", "Éabha", 294)]
+
+
+def test_statbel_sums_municipalities_and_takes_sex_from_sheet(tmp_path):
+    wb = openpyxl.Workbook()
+    wb.active.title = "TA_POP_2017_F"
+    for r in (["CD_REFNIS", "TX_MUNTY_DESCR_FR", "TX_MUNTY_DESCR_NL", "TX_FST_NAME", "MS_FREQUENCY", None],
+              ["11001", "Aartselaar", "Aartselaar", "Maria", 286, None],
+              ["93090", "Viroinval", "Viroinval", "Maria", 5, None],
+              ["93090", "Viroinval", "Viroinval", "Séverine", 5, None], [None] * 6):
+        wb.active.append(r)
+    wb.save(tmp_path / "be.xlsx")
+    assert sorted(registers.statbel(tmp_path / "be.xlsx")) == [(None, "F", "Maria", 291), (None, "F", "Séverine", 5)]
+
+
+def test_dia_reads_cp850_and_mends_mixed_encodings(tmp_path):
+    (tmp_path / "nz.csv").write_bytes("Year,Sex,Name,Count\r\n2006,F,Amélie,17\r\n2020,M,KÅwhai,10\r\n".encode("cp850"))
+    assert list(registers.dia(tmp_path / "nz.csv")) == [(2006, "F", "Amélie", 17), (2020, "M", "Kōwhai", 10)]

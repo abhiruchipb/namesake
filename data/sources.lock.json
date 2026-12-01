@@ -107,16 +107,16 @@
   "dl_ews": {
     "file": "dl_ews_first_names.csv",
     "url": "https://ewsadmissions.delhi.gov.in/circular",
-    "sha256": "a0ea69da2167b911ea70b8852960c3cb42d56a32672defb47fc1feae00eb6954",
-    "bytes": 19330,
-    "pinned": "2026-12-01"
+    "sha256": "742b6e72515c722eee9463612ca00f43c8fc3c9bab58847d36a0445b0c515926",
+    "bytes": 30818,
+    "pinned": "2026-12-02"
   },
   "neet_up": {
     "file": "neet_up_first_names.csv",
     "url": "https://upneet.gov.in/",
-    "sha256": "8c160cc81b62fd588ae5ab523ea622088ffbf20342e400faa878e7072b5c6752",
-    "bytes": 13530,
-    "pinned": "2026-12-01"
+    "sha256": "a1efe92b69d661c6ee76abb75bff870bd5baebe85c5651dafd1d98b5a44ad228",
+    "bytes": 17894,
+    "pinned": "2026-12-02"
   },
   "neet_mp": {
     "file": "neet_mp_first_names.csv",
@@ -186,6 +186,20 @@
     "url": "https://jceceb.jharkhand.gov.in/Links/download.aspx",
     "sha256": "a81e721d1c53958d5dbc5bfbb1865b9d037d40a9658e63b5d8112c0a942ea986",
     "bytes": 6849,
+    "pinned": "2026-12-02"
+  },
+  "dia": {
+    "file": "baby-names-1900-to-2025.csv",
+    "url": "https://catalogue.data.govt.nz/dataset/baby-name-popularity-over-time",
+    "sha256": "dccaa0ac0b46725cf355174b42ffce5b8e92f9ed0e26c6d5841412f95999e102",
+    "bytes": 1326413,
+    "pinned": "2026-12-02"
+  },
+  "neet_tn": {
+    "file": "neet_tn_first_names.csv",
+    "url": "https://tnmedicalselection.net/",
+    "sha256": "7ef39c18f3be019504dda8e687bb22f92a30043a44cf82a2dbba8054335b36dd",
+    "bytes": 22670,
     "pinned": "2026-12-02"
   }
 }

@@ -112,6 +112,16 @@ SOURCES = {
     "cso_girls": Source(
         "cso_vsa60_girls.csv", "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA60/CSV/1.0/en",
         "download the file (CSO table VSA60)"),
+    # Behind a bot check: fetch in a browser.
+    "statbel_f": Source(
+        "TA_POP_2017_F.xlsx", "https://statbel.fgov.be/en/open-data/first-names-total-population-municipality",
+        "download the 2017 women's file in a browser (Statbel, First names of the total population by municipality)"),
+    "statbel_m": Source(
+        "TA_POP_2017_M.xlsx", "https://statbel.fgov.be/en/open-data/first-names-total-population-municipality",
+        "download the 2017 men's file in a browser (Statbel, First names of the total population by municipality)"),
+    "dia": Source(
+        "baby-names-1900-to-2025.csv", "https://catalogue.data.govt.nz/dataset/baby-name-popularity-over-time",
+        "download the CSV under 'Data and Resources' in a browser (DIA, Baby name popularity over time)"),
 }
 US = ("ssa_names", "ssa_life_table", "ssa_births")
 IN = ("naampy", "wpp")

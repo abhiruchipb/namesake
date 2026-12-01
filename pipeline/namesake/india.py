@@ -54,12 +54,12 @@ def young_shares(path: Path) -> dict[str, tuple[float, float]]:
     all children of that sex (the "__total__" rows), so the names under 5 keep their share out. A list
     without sex ("*") gives one share for both."""
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
-    total = {r["sex"]: int(r["count"]) for r in rows if r["first_name"] == "__total__"}
+    total = {r["sex"]: float(r["count"]) for r in rows if r["first_name"] == "__total__"}
     _check(set(total) in ({"F", "M"}, {"*"}), f"{path.name}: needs __total__ rows for F and M, or for *")
     shares: dict[str, list[float]] = {}
     for r in rows:
         if r["first_name"] != "__total__" and (k := fold(key(r["first_name"]))):
-            share = int(r["count"]) / total[r["sex"]]
+            share = float(r["count"]) / total[r["sex"]]
             for i in (0, 1) if r["sex"] == "*" else (int(r["sex"] == "M"),):
                 shares.setdefault(k, [0.0, 0.0])[i] += share
     return {k: (f, m) for k, (f, m) in shares.items()}

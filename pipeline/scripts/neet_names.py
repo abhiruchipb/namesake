@@ -11,10 +11,11 @@ candidate on several years' lists counted once by first name and birth date (Jha
 
 Privacy: every PDF is read in memory and never saved, and no full name, roll number or other record
 is ever written or printed. Roll numbers are held in memory (hashed) only for the run. Output: counts per first
-name (and sex) for names held by 5+ candidates, plus "__total__" rows. A list without sex gives sex
-"*" (UP 2026: of the names the voter rolls can sex, 47.6% are girls', close to the population's).
+name and sex for names held by 5+ candidates, plus "__total__" rows per sex. A list without sex is
+split by name (split_by_sex); `resplit <file> <raw>` does the same to an existing file, e.g. Delhi's.
 """
 import collections
+import csv
 import hashlib
 import html
 import io
@@ -29,6 +30,8 @@ from pathlib import Path
 from pypdf import PdfReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from namesake.fold import fold  # noqa: E402
 from namesake.normalize import parse  # noqa: E402
 
 MIN = 5  # names held by fewer candidates are only counted in the total
@@ -123,9 +126,75 @@ STATES = {
                           r"\s+\d{1,3}\s+\d+\s*$", re.M)),
 }
 ROLL = re.compile(r"\b\d{10}\b")
+SEXED = ("mh_cet", "neet_mp", "neet_jh")  # lists with their own sex column
 
 
-def main(state: str, out_dir: Path):
+def name_sexes(raw: Path) -> dict[str, str]:
+    """Sounds-alike name -> "F"/"M": clear given names on the voter rolls, then names 85%+ one sex
+    among 10+ holders on the lists that carry sex themselves (never a file split by name: circular)."""
+    from cet_names import given_names
+    known = given_names(raw)
+    by = collections.defaultdict(collections.Counter)
+    for src in SEXED:
+        for r in csv.DictReader(open(raw / f"{src}_first_names.csv", encoding="utf-8")):
+            if r["first_name"] != "__total__" and r["sex"] in ("F", "M"):
+                by[fold(r["first_name"])][r["sex"]] += float(r["count"])
+    for k, c in by.items():
+        if k not in known and c.total() >= 10 and max(c.values()) >= 0.85 * c.total():
+            known[k] = c.most_common(1)[0][0]
+    return known
+
+
+def split_by_sex(names: collections.Counter, raw: Path) -> collections.Counter:
+    """An unsexed list ("*") -> girls' and boys' counts, so a list that leans to one sex (NEET lists
+    lean female) doesn't overcount that sex's names. A name of known sex goes to that sex; the rest are
+    split in the list's own ratio among known names, which leaves their share of all candidates as it was."""
+    sexes = name_sexes(raw)
+    known = collections.Counter()
+    for (k, _), n in names.items():
+        if k in sexes or fold(k) in sexes:
+            known[sexes.get(k) or sexes[fold(k)]] += n
+    girls = known["F"] / known.total()
+    out = collections.Counter()
+    for (k, _), n in names.items():
+        if s := sexes.get(k) or sexes.get(fold(k)):
+            out[(k, s)] += n
+        else:
+            out[(k, "F")] += n * girls
+            out[(k, "M")] += n * (1 - girls)
+    print(f"sex from names: {known.total() / names.total():.1%} of candidates; girls among them {girls:.1%}")
+    return out
+
+
+def num(n: float) -> str:
+    return f"{n:.2f}".rstrip("0").rstrip(".")
+
+
+def write(names: collections.Counter, path: Path):
+    total = collections.Counter()
+    for (_, sex), n in names.items():
+        total[sex] += n
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        fh.write("first_name,sex,count\n")
+        fh.writelines(f"__total__,{s},{num(n)}\n" for s, n in sorted(total.items()))
+        by_name = collections.Counter()
+        for (k, _), n in names.items():
+            by_name[k] += n
+        fh.writelines(f"{k},{s},{num(n)}\n" for (k, s), n in names.most_common() if k and by_name[k] >= MIN)
+
+
+def resplit(path: Path, raw: Path):
+    """Split an existing unsexed file by sex in place (names under MIN stay in the totals, of unknown sex)."""
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    if any(r["sex"] != "*" for r in rows):
+        sys.exit(f"{path.name} is already split by sex")
+    total = sum(float(r["count"]) for r in rows if r["first_name"] == "__total__")
+    names = collections.Counter({(r["first_name"], "*"): float(r["count"]) for r in rows if r["first_name"] != "__total__"})
+    names[("", "*")] = total - names.total()  # the names under MIN: never written, only counted
+    write(split_by_sex(names, raw), path)
+
+
+def main(state: str, raw: Path, out_dir: Path):
     fetch, row = STATES[state]
     names, seen, stats = collections.Counter(), set(), collections.Counter()
     for title, text in fetch():
@@ -156,20 +225,17 @@ def main(state: str, out_dir: Path):
                 continue
             names[(first, sex)] += 1
         print(f"  {len(rows):>7,} rows, {new:>7,} new  {title}", flush=True)
-    total = collections.Counter()
-    for (_, sex), n in names.items():
-        total[sex] += n
-    if not total:
+    if not names:
         sys.exit("no rows parsed: the list layout may have changed")
-    with open(out_dir / f"neet_{state}_first_names.csv", "w", newline="", encoding="utf-8") as fh:
-        fh.write("first_name,sex,count\n")
-        fh.writelines(f"__total__,{s},{n}\n" for s, n in sorted(total.items()))
-        fh.writelines(f"{k},{s},{n}\n" for (k, s), n in names.most_common() if n >= MIN)
-    kept = sum(n for n in names.values() if n >= MIN)
-    print(f"done: candidates {sum(total.values()):,} ({', '.join(f'{s} {n:,}' for s, n in sorted(total.items()))}); "
-          f"names held by {MIN}+ {kept / sum(total.values()):.1%}; " + " ".join(f"{k} {v:,}" for k, v in stats.items()))
+    print(f"done: candidates {names.total():,}; " + " ".join(f"{k} {v:,}" for k, v in stats.items()))
     print("top 25:", ", ".join(f"{k}/{s} {n}" for (k, s), n in names.most_common(25)))
+    if any(s == "*" for _, s in names):
+        names = split_by_sex(names, raw)
+    write(names, out_dir / f"neet_{state}_first_names.csv")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], Path(sys.argv[3] if len(sys.argv) > 3 else sys.argv[2]))
+    if sys.argv[1] == "resplit":  # resplit <file> <raw>
+        resplit(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        main(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3] if len(sys.argv) > 3 else sys.argv[2]))
