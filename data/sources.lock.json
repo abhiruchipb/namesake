@@ -1,0 +1,191 @@
+{
+  "ssa_names": {
+    "file": "ssa_names.zip",
+    "url": "https://www.ssa.gov/oact/babynames/names.zip",
+    "sha256": "cd78e975ed7bb358e018dd62fbe14ced89295e9581c49172ca4eedcb011b3724",
+    "bytes": 7860026,
+    "pinned": "2026-11-29"
+  },
+  "ssa_life_table": {
+    "file": "ssa_life_table.html",
+    "url": "https://www.ssa.gov/oact/STATS/table4c6.html",
+    "sha256": "b55dadc8a305314aa0de0689f509e5b35ba88fc6179a98d283d183dd85e34408",
+    "bytes": 57037,
+    "pinned": "2026-11-29"
+  },
+  "ssa_births": {
+    "file": "ssa_births.html",
+    "url": "https://www.ssa.gov/oact/babynames/numberUSbirths.html",
+    "sha256": "27c06819818087aed409ca86fd7ab520abcbbfaecfcb57773fcf7c4f6fd7a80a",
+    "bytes": 44022,
+    "pinned": "2026-11-29"
+  },
+  "naampy": {
+    "file": "naampy_v2_x100.csv.gz",
+    "url": "https://dataverse.harvard.edu/api/access/datafile/4965696",
+    "sha256": "e47c917ba396aaa87f14db9e0fdc7dbbc83749987074802e93d2c228ec7ce9f8",
+    "bytes": 122818654,
+    "pinned": "2026-11-30"
+  },
+  "wpp": {
+    "file": "wpp2024_single_age_2024_2100.csv.gz",
+    "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationBySingleAgeSex_Medium_2024-2100.csv.gz",
+    "sha256": "31804a296b663716236cd26c46415271cc9386fb3b2be56aff6467ad32283dc8",
+    "bytes": 66954143,
+    "pinned": "2026-11-30"
+  },
+  "ons": {
+    "file": "ons_babynames_1996_2025.xlsx",
+    "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesinenglandandwalesfrom1996/1996to2025/babynames1996to2025.xlsx",
+    "sha256": "bf7b10486ab20d0b32e4bc87385112f4555210f61e34eaac3574a0d8a658c0d4",
+    "bytes": 11972259,
+    "pinned": "2026-11-30"
+  },
+  "nrs": {
+    "file": "nrs_babynames_1974_2023.csv",
+    "url": "https://nrscotland.gov.uk/media/mbmjzs2q/full-list-1974-2023.csv",
+    "sha256": "a10e2f3e34ae7a9f6a867b991bad6a9e256bb293e12f9a81d9e08343a1c80a33",
+    "bytes": 7421027,
+    "pinned": "2026-11-30"
+  },
+  "nisra": {
+    "file": "nisra_babynames_1997_2025.xlsx",
+    "url": "https://www.nisra.gov.uk/files/nisra/documents/2026-04/Full_Name_List_NI_97_25.xlsx",
+    "sha256": "e6f3058b2fd8de651da60d3aed71ca6b2d25e75e3a1040a22a85e9f217624625",
+    "bytes": 5095977,
+    "pinned": "2026-11-30"
+  },
+  "statcan": {
+    "file": "statcan_17100147.zip",
+    "url": "https://www150.statcan.gc.ca/n1/tbl/csv/17100147-eng.zip",
+    "sha256": "c2c4a0b9c40c1116bf4229b97ae0680af4ffdd3721834533c31d4145ed56f420",
+    "bytes": 41740086,
+    "pinned": "2026-11-30"
+  },
+  "insee": {
+    "file": "insee_prenoms_2025_nat.zip",
+    "url": "https://www.insee.fr/fr/statistiques/fichier/8595130/prenoms-2025-nat_csv.zip",
+    "sha256": "4c3662bbc75a021a2203b9bed0beff7e85c7928779b88602814ed407cfee512e",
+    "bytes": 4348158,
+    "pinned": "2026-11-30"
+  },
+  "ine": {
+    "file": "ine_nombres_por_edad_media.xlsx",
+    "url": "https://www.ine.es/daco/daco42/nombyapel/nombres_por_edad_media.xlsx",
+    "sha256": "1edb4e05f9ba539efb19205c94d5c1c0d97124f4e99fa5a30163d7b67bab7305",
+    "bytes": 2503760,
+    "pinned": "2026-11-30"
+  },
+  "renaper": {
+    "file": "renaper_historico_nombres.zip",
+    "url": "https://infra.datos.gob.ar/catalog/otros/dataset/2/distribution/2.1/download/historico-nombres.zip",
+    "sha256": "d8e1fcbceb57061d557c4140bdfc7548e99e7b4715a95b8523ab85706800ff7a",
+    "bytes": 57773178,
+    "pinned": "2026-11-30"
+  },
+  "ibge": {
+    "file": "ibge_nomes_2010.csv.gz",
+    "url": "https://data.brasil.io/dataset/genero-nomes/nomes.csv.gz",
+    "sha256": "95578438bed54f63c0fd9f21285ffb6238f734244a4bdcb33c876263925f98b0",
+    "bytes": 1895785,
+    "pinned": "2026-11-30"
+  },
+  "naampy_x10": {
+    "file": "naampy_native_x10_en.csv.gz",
+    "url": "https://dataverse.harvard.edu/api/access/datafile/6457224",
+    "sha256": "95b5406300c10171c0fed07f2a65c2896ffd0414e4de2b934443c4ce49c9bd4a",
+    "bytes": 71327313,
+    "pinned": "2026-12-01"
+  },
+  "mh_cet": {
+    "file": "mh_cet_first_names.csv",
+    "url": "https://fe2025.mahacet.org/StaticPages/frmInstituteWiseAllotmentList.aspx?did=2021",
+    "sha256": "f8ef2ed002fc9a58f2480b0476be56a490750e212c6d23c35bd2230171c6a1db",
+    "bytes": 29282,
+    "pinned": "2026-12-01"
+  },
+  "dl_ews": {
+    "file": "dl_ews_first_names.csv",
+    "url": "https://ewsadmissions.delhi.gov.in/circular",
+    "sha256": "a0ea69da2167b911ea70b8852960c3cb42d56a32672defb47fc1feae00eb6954",
+    "bytes": 19330,
+    "pinned": "2026-12-01"
+  },
+  "neet_up": {
+    "file": "neet_up_first_names.csv",
+    "url": "https://upneet.gov.in/",
+    "sha256": "8c160cc81b62fd588ae5ab523ea622088ffbf20342e400faa878e7072b5c6752",
+    "bytes": 13530,
+    "pinned": "2026-12-01"
+  },
+  "neet_mp": {
+    "file": "neet_mp_first_names.csv",
+    "url": "https://dme.mponline.gov.in/Portal/Services/DMEMP/DMEUG/NotificationPage.aspx",
+    "sha256": "eb582a1639a3780c5a4f286920033e830ebcf8e40ffc2a02c0071b22ad8a3d27",
+    "bytes": 7744,
+    "pinned": "2026-12-01"
+  },
+  "bfs_f": {
+    "file": "bfs_vornamen_f_2025.xlsx",
+    "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36752509/master",
+    "sha256": "a2adbcc1e25543107da4757f64483e52b7805628ce31cd249b96ad9ddf1dbf68",
+    "bytes": 7569785,
+    "pinned": "2026-12-02"
+  },
+  "bfs_m": {
+    "file": "bfs_vornamen_m_2025.xlsx",
+    "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36752507/master",
+    "sha256": "ef7150bd764eb92b4daf998474417a0d504663625713f632df6010ff0ae08f34",
+    "bytes": 6632459,
+    "pinned": "2026-12-02"
+  },
+  "statat": {
+    "file": "statat_vornamen_1984_2025.csv",
+    "url": "https://data.statistik.gv.at/data/OGDEXT_VORNAMEN_1.csv",
+    "sha256": "49c277575ff669e5a7b670d759ec17d033e9c079aa802e3a096a0640b6756a6c",
+    "bytes": 28222406,
+    "pinned": "2026-12-02"
+  },
+  "cso_boys": {
+    "file": "cso_vsa50_boys.csv",
+    "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA50/CSV/1.0/en",
+    "sha256": "5e8a40708dea10aafab17cf9bc483279bc442cf71c0ef9443567bd6b5d2bdb19",
+    "bytes": 38007974,
+    "pinned": "2026-12-02"
+  },
+  "cso_girls": {
+    "file": "cso_vsa60_girls.csv",
+    "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/VSA60/CSV/1.0/en",
+    "sha256": "bd72b96a02bca8e7bcc0ac8273aa4c19c17ef86caae20647b171fbc330d7f96a",
+    "bytes": 50841385,
+    "pinned": "2026-12-02"
+  },
+  "pesel_m": {
+    "file": "pesel_imiona_m_2026.xlsx",
+    "url": "https://api.dane.gov.pl/resources/1159669,lista-imion-meskich-w-rejestrze-pesel-stan-na-20012026-imie-pierwsze/file",
+    "sha256": "b9faca8309390781d61475f868dbfe2e5afe6a15a1f15cec529c911a855a58b4",
+    "bytes": 968212,
+    "pinned": "2026-12-02"
+  },
+  "pesel_f": {
+    "file": "pesel_imiona_f_2026.xlsx",
+    "url": "https://api.dane.gov.pl/resources/1159670,lista-imion-zenskich-w-rejestrze-pesel-stan-na-20012026-imie-pierwsze/file",
+    "sha256": "00a7b8f202ea8af7684aff21da1ff47c7a2e935fd12df3b99583303b7d441eea",
+    "bytes": 623835,
+    "pinned": "2026-12-02"
+  },
+  "dvv": {
+    "file": "dvv_etunimet_2026-08-04.xlsx",
+    "url": "https://avoindata.suomi.fi/data/dataset/57282ad6-3ab1-48fb-983a-8aba5ff8d29a/resource/08c89936-a230-42e9-a9fc-288632e234f5/download/etunimitilasto-2026-08-04-dvv.xlsx",
+    "sha256": "52f2ae71ca63592e0df0a0a5831c1cb69af7eb85a5e32545d673894490ee2e84",
+    "bytes": 909948,
+    "pinned": "2026-12-02"
+  },
+  "neet_jh": {
+    "file": "neet_jh_first_names.csv",
+    "url": "https://jceceb.jharkhand.gov.in/Links/download.aspx",
+    "sha256": "a81e721d1c53958d5dbc5bfbb1865b9d037d40a9658e63b5d8112c0a942ea986",
+    "bytes": 6849,
+    "pinned": "2026-12-02"
+  }
+}

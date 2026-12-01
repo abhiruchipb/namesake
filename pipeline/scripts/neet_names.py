@@ -1,0 +1,175 @@
+"""First-name counts from a state's NEET-UG counselling merit lists -> <raw>/neet_<state>_first_names.csv.
+
+Usage (from pipeline/): python scripts/neet_names.py <state> ../data/raw [out_dir]   (states: up, mp, jh, tn)
+
+Each state's medical counselling body publishes the candidates registered for its MBBS/BDS rounds,
+one row per candidate with the NEET roll number and the candidate's own name first. Every round's
+list is read and a candidate on several is counted once. Only the name is read: category and other
+columns are never looked at, except sex, state domicile and birth date where a list has them: girls
+and boys are then counted apart (MP, Jharkhand), other states' candidates left out (MP), and a
+candidate on several years' lists counted once by first name and birth date (Jharkhand).
+
+Privacy: every PDF is read in memory and never saved, and no full name, roll number or other record
+is ever written or printed. Roll numbers are held in memory (hashed) only for the run. Output: counts per first
+name (and sex) for names held by 5+ candidates, plus "__total__" rows. A list without sex gives sex
+"*" (UP 2026: of the names the voter rolls can sex, 47.6% are girls', close to the population's).
+"""
+import collections
+import hashlib
+import html
+import io
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from http.cookiejar import CookieJar
+from pathlib import Path
+
+from pypdf import PdfReader
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from namesake.normalize import parse  # noqa: E402
+
+MIN = 5  # names held by fewer candidates are only counted in the total
+UA = "Mozilla/5.0 (namesake research; aggregate counts)"
+SEX = {"male": "M", "female": "F"}
+
+
+def opener():
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+    op.addheaders = [("User-Agent", UA)]
+    return op
+
+
+def text_of(pdf: bytes) -> str:
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def up() -> list[tuple[str, str]]:
+    """UP DGME (upneet.gov.in): every "UP STATE MERIT LIST OF NEET-UG" notice, fetched by ASP.NET postback.
+    Rows: SrNo, 10-digit roll number, name, father's name, category, sub-category, marks, rank."""
+    op, site = opener(), "https://upneet.gov.in/"
+    page = op.open(site, timeout=60).read().decode("utf-8", "replace")
+    form = dict(re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page))
+    out = []
+    for target, title in re.findall(r"__doPostBack\(&#39;(NRepeater1\$ctl\d+\$lnkViewPdfL)&#39;[^>]*>([^<]*)", page):
+        if "MERIT LIST OF NEET-UG" in title.upper():
+            body = urllib.parse.urlencode({**form, "__EVENTTARGET": target, "__EVENTARGUMENT": ""}).encode()
+            out.append((title.strip(), text_of(op.open(site, body, timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
+def mp() -> list[tuple[str, str]]:
+    """MP DME (dme.mponline.gov.in): every UG merit-list PDF on the notifications page.
+    Rows: SrNo, merit rank, state rank (MP domicile only), NEET rank, 10-digit roll, name, gender,
+    MP domicile, category, ..."""
+    op, site = opener(), "https://dme.mponline.gov.in"
+    page = op.open(f"{site}/Portal/Services/DMEMP/DMEUG/NotificationPage.aspx", timeout=60).read().decode("utf-8", "replace")
+    out = []
+    for path in dict.fromkeys(re.findall(r'href="(/ql_dme/DMECounselling_Public/DMEUG/[^"]*merit[^"]*\.pdf)"', page, re.I)):
+        out.append((path.rsplit("/", 1)[1], text_of(op.open(site + urllib.parse.quote(path), timeout=600).read())))
+        time.sleep(1)
+    return out
+
+
+def jh() -> list[tuple[str, str]]:
+    """Jharkhand JCECEB (jceceb.jharkhand.gov.in/Links/download.aspx): every NEET (UG) list for state
+    quota seats, 2021 on; All India/NRI lists (open to other states) are skipped. Rows: SlNo, 8-digit
+    application no, 12-digit NEET application no, roll, name, gender, date of birth, category, ..."""
+    op, site = opener(), "https://jceceb.jharkhand.gov.in/"
+    page = op.open(site + "Links/download.aspx", timeout=120).read().decode("utf-8", "replace")
+    out, last = [], 0
+    for m in re.finditer(r'href="\.\./(download/\d+\.pdf)"', page):
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page[last:m.start()].rsplit("<a", 1)[0])).split())[-220:]
+        last = m.end()
+        if re.search(r"NEET ?\(?UG\)?", title) and not re.search(r"All India|NRI", title, re.I):
+            out.append((title[-90:], text_of(op.open(site + m.group(1), timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
+def tn() -> list[tuple[str, str]]:
+    """Tamil Nadu DME (tnmedicalselection.net): the MBBS/BDS provisional rank lists and addenda for
+    government quota and the 7.5% government-school reservation (Tamil Nadu candidates); management
+    quota (open to other states) is skipped. Rows: rank, application no, roll, name, community, marks,
+    community rank. Names often carry initials ("S PRIYA", "PRIYA S"), which parse() skips."""
+    op, site = opener(), "https://tnmedicalselection.net/"
+    page = op.open(site, timeout=120).read().decode("utf-8", "replace")
+    out = []
+    for block in page.split('cssUG001">')[1:]:
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", block.split("cssNLink")[0])).split())
+        href = re.search(r"href='(news/[^']+\.pdf)'", block)
+        if href and re.search(r"RANK LIST FOR MBBS/BDS", title) and re.search(r"GOVERNMENT QUOTA|7\.5%", title):
+            out.append((title[:90], text_of(op.open(site + href.group(1), timeout=900).read())))
+            time.sleep(1)
+    return out
+
+
+# Per state: the fetcher, and a row pattern with groups roll, name and, where the list has them, sex,
+# dom (state domicile) and dob. With dob, a candidate is known by name and birth date, so a repeater
+# on several years' lists (a new roll number each year) is counted once.
+STATES = {
+    "up": (up, re.compile(r"^\s*\d+\s+(?P<roll>\d{10})\s+(?P<name>[A-Za-z].*?)\s+\d{1,3}\s+\d+\s*$", re.M)),
+    "mp": (mp, re.compile(r"^\s*(?:\d+\s+){2,3}(?P<roll>\d{10})\s+(?P<name>[A-Za-z].*?)\s+(?P<sex>(?i:male|female|transgender))"
+                          r"\s+(?P<dom>(?i:yes|no))\b", re.M)),
+    # 2025-26: ... name, gender, dob; 2021-24: ... name with father's and mother's names, dob, gender.
+    "jh": (jh, re.compile(r"^\s*\d+\s+\d{6,8}\s+\d{12}\s+(?P<roll>\d{10})\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+"
+                          r"(?:(?P<sex>(?i:male|female|transgender))\s+(?P<dob>\d\d[-/]\d\d[-/]\d{4})"
+                          r"|(?P<dob2>\d\d[-/]\d\d[-/]\d{4})\s+(?P<sex2>(?i:male|female|transgender)))\b", re.M)),
+    # The token after the name (community) only marks where the name ends; it is never read.
+    "tn": (tn, re.compile(r"^\s*\d+\s+\d\d[A-Z]{2}\d+\s+(?P<roll>\d{10})\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+\S+"
+                          r"\s+\d{1,3}\s+\d+\s*$", re.M)),
+}
+ROLL = re.compile(r"\b\d{10}\b")
+
+
+def main(state: str, out_dir: Path):
+    fetch, row = STATES[state]
+    names, seen, stats = collections.Counter(), set(), collections.Counter()
+    for title, text in fetch():
+        rows = list(row.finditer(text))
+        stats["unparsed rows"] += len(set(ROLL.findall(text)) - {m["roll"] for m in rows})
+        new = 0
+        for m in rows:
+            d = m.groupdict()
+            d["sex"], d["dob"] = d.get("sex") or d.get("sex2"), d.get("dob") or d.get("dob2")
+            try:
+                first = parse(d["name"]).key
+            except ValueError:
+                stats["no first name"] += 1
+                continue
+            # With a birth date: first name + birth date, the same whichever layout the year's list uses.
+            who = f"{first}|{d['dob'].replace('/', '-')}" if d["dob"] else d["roll"]
+            h = hashlib.sha1(who.encode()).digest()
+            if h in seen:
+                continue
+            seen.add(h)
+            new += 1
+            if (d.get("dom") or "yes").lower() != "yes":
+                stats["other state"] += 1
+                continue
+            sex = SEX.get(d["sex"].lower()) if d.get("sex") else "*"
+            if not sex:
+                stats["sex not F/M"] += 1  # too few to give their own shares
+                continue
+            names[(first, sex)] += 1
+        print(f"  {len(rows):>7,} rows, {new:>7,} new  {title}", flush=True)
+    total = collections.Counter()
+    for (_, sex), n in names.items():
+        total[sex] += n
+    if not total:
+        sys.exit("no rows parsed: the list layout may have changed")
+    with open(out_dir / f"neet_{state}_first_names.csv", "w", newline="", encoding="utf-8") as fh:
+        fh.write("first_name,sex,count\n")
+        fh.writelines(f"__total__,{s},{n}\n" for s, n in sorted(total.items()))
+        fh.writelines(f"{k},{s},{n}\n" for (k, s), n in names.most_common() if n >= MIN)
+    kept = sum(n for n in names.values() if n >= MIN)
+    print(f"done: candidates {sum(total.values()):,} ({', '.join(f'{s} {n:,}' for s, n in sorted(total.items()))}); "
+          f"names held by {MIN}+ {kept / sum(total.values()):.1%}; " + " ".join(f"{k} {v:,}" for k, v in stats.items()))
+    print("top 25:", ", ".join(f"{k}/{s} {n}" for (k, s), n in names.most_common(25)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], Path(sys.argv[3] if len(sys.argv) > 3 else sys.argv[2]))
