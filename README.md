@@ -2,7 +2,7 @@
 
 How unique is your first name? Type it and see roughly how many people alive share it.
 
-Status: **First names, India and World (14 countries, 2.29B people): command line + pixel-garden web app with share cards.** Method: [docs/methodology.md](docs/methodology.md).
+Status: **First names, India and World (15 countries, 2.29B people): command line + pixel-garden web app with share cards.** Method: [docs/methodology.md](docs/methodology.md).
 Data: [data/SOURCES.md](data/SOURCES.md).
 
 ## Setup
@@ -32,7 +32,7 @@ download fine with `curl -L <url> -o <file>`.
 | https://www.insee.fr/fr/statistiques/fichier/8595130/prenoms-2025-nat_csv.zip | `insee_prenoms_2025_nat.zip` (France) |
 | https://www.ine.es/daco/daco42/nombyapel/nombres_por_edad_media.xlsx | `ine_nombres_por_edad_media.xlsx` (Spain) |
 | https://infra.datos.gob.ar/catalog/otros/dataset/2/distribution/2.1/download/historico-nombres.zip | `renaper_historico_nombres.zip` (Argentina, 58 MB) |
-| https://data.brasil.io/dataset/genero-nomes/nomes.csv.gz | `ibge_nomes_2010.csv.gz` (Brazil) |
+| (made by a script, ~1 hour) | `ibge_nomes_2022.csv`: from `pipeline/`, `python scripts/ibge_names.py ../data/raw` (Brazil, 2022 census names via IBGE's API) |
 | https://dam-api.bfs.admin.ch/hub/api/dam/assets/36752509/master | `bfs_vornamen_f_2025.xlsx` (Switzerland, women) |
 | https://dam-api.bfs.admin.ch/hub/api/dam/assets/36752507/master | `bfs_vornamen_m_2025.xlsx` (Switzerland, men) |
 | https://data.statistik.gv.at/data/OGDEXT_VORNAMEN_1.csv | `statat_vornamen_1984_2025.csv` (Austria, 28 MB) |
@@ -42,16 +42,17 @@ download fine with `curl -L <url> -o <file>`.
 | https://api.dane.gov.pl/resources/1159670,lista-imion-zenskich-w-rejestrze-pesel-stan-na-20012026-imie-pierwsze/file | `pesel_imiona_f_2026.xlsx` (Poland, women) |
 | https://avoindata.suomi.fi/data/dataset/57282ad6-3ab1-48fb-983a-8aba5ff8d29a/resource/08c89936-a230-42e9-a9fc-288632e234f5/download/etunimitilasto-2026-08-04-dvv.xlsx | `dvv_etunimet_2026-08-04.xlsx` (Finland) |
 | https://statbel.fgov.be/en/open-data/first-names-total-population-municipality (2017, in a browser) | `TA_POP_2017_F.xlsx`, `TA_POP_2017_M.xlsx` (Belgium) |
+| https://catalogue.data.govt.nz/dataset/baby-name-popularity-over-time (CSV, in a browser) | `baby-names-1900-to-2025.csv` (New Zealand) |
 | (made by a script, ~1 hour) | `mh_cet_first_names.csv`: from `pipeline/`, `pip install -e ".[cet]"`, then `python scripts/cet_names.py ../data/raw` (Maharashtra under-25 first names; optional) |
 | (made by a script, a few minutes) | `dl_ews_first_names.csv`: from `pipeline/`, with the same `[cet]` extra, `python scripts/dl_ews_names.py ../data/raw` (Delhi first names, ages 0-13; optional) |
-| (made by a script, ~10 minutes) | `neet_up_first_names.csv`: from `pipeline/`, with the `[cet]` extra, `python scripts/neet_names.py up ../data/raw` (UP under-25 first names from NEET counselling lists; optional). Same for MP, Jharkhand and Tamil Nadu: `neet_names.py mp` / `jh` / `tn` -> `neet_<state>_first_names.csv`. Lists without sex are split by name; `neet_names.py resplit <file> ../data/raw` redoes that on an existing file |
+| (made by a script, ~10 minutes) | `neet_up_first_names.csv`: from `pipeline/`, with the `[cet]` extra, `python scripts/neet_names.py up ../data/raw` (UP under-25 first names from NEET counselling lists; optional). Same for MP, Jharkhand, Tamil Nadu, Rajasthan, Gujarat, Punjab, Haryana, Andhra Pradesh and Telangana: `neet_names.py mp` / `jh` / `tn` / `rj` / `gj` / `pb` / `hr` / `ap` / `tg` -> `neet_<state>_first_names.csv`. Lists without sex are split by name; `neet_names.py resplit <file> ../data/raw` redoes that on an existing file |
 
 ## Build and query
 
 ```sh
-python -m namesake build                    # us, in, uk, ca, fr, es, ar, br, ch, at, ie, pl, fi, be, then world (or one: `build fr`); pins checksums
-python -m namesake Emma                     # US (also --country in / uk / ca / fr / es / ar / br / ch / at / ie / pl / fi / be / world)
-python -m namesake --country world Priya    # all 14 countries; the web app shows India and World
+python -m namesake build                    # us, in, uk, ca, fr, es, ar, br, ch, at, ie, pl, fi, be, nz, then world (or one: `build fr`); pins checksums
+python -m namesake Emma                     # US (also --country in / uk / ca / fr / es / ar / br / ch / at / ie / pl / fi / be / nz / world)
+python -m namesake --country world Priya    # all 15 countries; the web app shows India and World
 # Another country with an official name list: a reader in registers.py, a line in births.COUNTRIES,
 # a Source in sources.py. World, the CLI, export and the page's "across N countries" pick it up.
 python -m pytest             # real-data anchors run once the index is built

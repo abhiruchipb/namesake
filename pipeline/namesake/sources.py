@@ -50,6 +50,24 @@ SOURCES = {
     "neet_tn": Source(
         "neet_tn_first_names.csv", "https://tnmedicalselection.net/",
         "run `python scripts/neet_names.py tn ../data/raw` from pipeline/"),
+    "neet_rj": Source(
+        "neet_rj_first_names.csv", "https://ug.neetrajasthan.com/",
+        "run `python scripts/neet_names.py rj ../data/raw` from pipeline/"),
+    "neet_gj": Source(
+        "neet_gj_first_names.csv", "https://medadmgujarat.org/ug/home.aspx",
+        "run `python scripts/neet_names.py gj ../data/raw` from pipeline/"),
+    "neet_pb": Source(
+        "neet_pb_first_names.csv", "https://admission.bfuhsonline.ac.in/mbbs_bds/mbbsbds.asp",
+        "run `python scripts/neet_names.py pb ../data/raw` from pipeline/"),
+    "neet_hr": Source(
+        "neet_hr_first_names.csv", "https://uhsrugcounselling.com/Notice",
+        "run `python scripts/neet_names.py hr ../data/raw` from pipeline/"),
+    "neet_ap": Source(
+        "neet_ap_first_names.csv", "https://drntr.uhsap.in/index/Notifications",
+        "run `python scripts/neet_names.py ap ../data/raw` from pipeline/"),
+    "neet_tg": Source(
+        "neet_tg_first_names.csv", "https://www.knruhs.telangana.gov.in/admission-notification/",
+        "run `python scripts/neet_names.py tg ../data/raw` from pipeline/"),
     "wpp": Source(
         "wpp2024_single_age_2024_2100.csv.gz",
         "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/"
@@ -81,9 +99,9 @@ SOURCES = {
         "renaper_historico_nombres.zip",
         "https://infra.datos.gob.ar/catalog/otros/dataset/2/distribution/2.1/download/historico-nombres.zip",
         "download the file (datos.gob.ar, Histórico de nombres)"),
-    "ibge": Source(
-        "ibge_nomes_2010.csv.gz", "https://data.brasil.io/dataset/genero-nomes/nomes.csv.gz",
-        "download the file (brasil.io genero-nomes, from the IBGE 2010 census)"),
+    "ibge2022": Source(
+        "ibge_nomes_2022.csv", "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/nome",
+        "run `python scripts/ibge_names.py ../data/raw` from pipeline/ (IBGE Nomes no Brasil, Censo 2022)"),
     "bfs_f": Source(
         "bfs_vornamen_f_2025.xlsx", "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36752509/master",
         "download the file (BFS, Weibliche Vornamen der Bevölkerung nach Jahrgang, 2025)"),

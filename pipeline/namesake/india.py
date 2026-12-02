@@ -38,7 +38,7 @@ CENSUS_2011 = 1_210_854_977
 # States whose young take their names from their own lists instead of being projected from other
 # states' adults: source -> (state's share of India, Census 2011; ages the list stands for, None = up
 # to the rolls). Maharashtra: CET allotment lists, students born ~2005-07. Delhi: EWS/DG/freeship
-# admission lotteries, children aged ~2-13 in 2025. UP, MP, Jharkhand, Tamil Nadu: NEET-UG counselling merit lists, born ~2000-08.
+# admission lotteries, children aged ~2-13 in 2025. UP, MP, Jharkhand, Tamil Nadu, Rajasthan, Gujarat, Punjab, Haryana, Andhra Pradesh, Telangana: NEET-UG counselling merit lists, born ~2000-08.
 REGIONS = {
     "mh_cet": (112_374_333 / CENSUS_2011, (0, None)),
     "dl_ews": (16_787_941 / CENSUS_2011, (0, 13)),
@@ -46,6 +46,12 @@ REGIONS = {
     "neet_mp": (72_626_809 / CENSUS_2011, (0, None)),
     "neet_jh": (32_988_134 / CENSUS_2011, (0, None)),
     "neet_tn": (72_147_030 / CENSUS_2011, (0, None)),
+    "neet_rj": (68_548_437 / CENSUS_2011, (0, None)),
+    "neet_gj": (60_439_692 / CENSUS_2011, (0, None)),
+    "neet_pb": (27_743_338 / CENSUS_2011, (0, None)),
+    "neet_hr": (25_351_462 / CENSUS_2011, (0, None)),
+    "neet_ap": (49_386_799 / CENSUS_2011, (0, None)),  # residual Andhra Pradesh (Telangana split off in 2014)
+    "neet_tg": (35_003_674 / CENSUS_2011, (0, None)),
 }
 
 

@@ -62,12 +62,12 @@ COUNTRIES = {
     "fr": Country("FRA", "France", (Register("insee", registers.insee, 5, (2025 - MAX_COHORT_AGE, 2025)),)),
     "es": Country("ESP", "Spain", (Register("ine", registers.ine, 20, None),)),
     # Argentina's yearly totals don't track births (1990-96 list ~1.7x the births), so shares are
-    # trusted but never "high". Brazil's 2010 census can't see anyone born since: medium at most.
+    # trusted but never "high".
     "ar": Country("ARG", "Argentina", (Register("renaper", registers.renaper, 1, (2025 - MAX_COHORT_AGE, 2015), "X"),),
                   "medium"),
-    # 190,755,799: the 2010 census headcount (IBGE). The list holds 181.2M; the Zipf fit would put
-    # only 2.9M outside it, so the real total is used.
-    "br": Country("BRA", "Brazil", (Register("ibge", registers.ibge, 20, None),), "medium", total=190_755_799),
+    # Brazil's 2022 census. Its 203.1M residents include ~8M imputed without a name, so the census total
+    # can't be the denominator; the Zipf fit estimates the names under 20 instead.
+    "br": Country("BRA", "Brazil", (Register("ibge2022", registers.ibge2022, 20, None),)),
     # Switzerland lists residents (not births) by birth year, down to 1 per year, but only names with 3+
     # residents: 8.86M of the 9,127,100 STATPOP residents on 31 Dec 2025 (BFS). The Zipf fit would put
     # only 26k outside it, so the real total is used. Austria lists every name given 2+ times since 1984.
@@ -87,6 +87,9 @@ COUNTRIES = {
     "be": Country("BEL", "Belgium", (
         Register("statbel_f", registers.statbel, 4 * 588 + 1, None, "F"),
         Register("statbel_m", registers.statbel, 4 * 588 + 1, None, "M")), "medium", total=11_322_088),
+    # New Zealand lists names given 10+ times a year, which hides ~45% of recent babies; the Zipf fit
+    # overstates them by up to 25% for the 2020s (within 4% for 1950-2010), so medium at most.
+    "nz": Country("NZL", "New Zealand", (Register("dia", registers.dia, 10, (2025 - MAX_COHORT_AGE, 2025)),), "medium"),
 }
 
 

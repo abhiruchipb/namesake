@@ -77,12 +77,6 @@ def test_ine_reads_both_sheets_as_a_snapshot(tmp_path):
         (None, "F", "MARIA CARMEN", 590938), (None, "M", "ANTONIO", 590938)]
 
 
-def test_ibge_splits_sexes_and_skips_missing(tmp_path):
-    (tmp_path / "br.csv").write_text("first_name,frequency_female,frequency_male,frequency_total\n"
-                                     "MARIA,11694738,39391,11734129\nAARAO,,281,281\n")
-    assert sorted(registers.ibge(tmp_path / "br.csv"), key=str) == [
-        (None, "F", "MARIA", 11694738), (None, "M", "AARAO", 281), (None, "M", "MARIA", 39391)]
-
 
 def test_bfs_reads_birth_year_columns_and_sex_from_title(tmp_path):
     wb = openpyxl.Workbook()
@@ -148,3 +142,8 @@ def test_statbel_sums_municipalities_and_takes_sex_from_sheet(tmp_path):
 def test_dia_reads_cp850_and_mends_mixed_encodings(tmp_path):
     (tmp_path / "nz.csv").write_bytes("Year,Sex,Name,Count\r\n2006,F,Amélie,17\r\n2020,M,KÅwhai,10\r\n".encode("cp850"))
     assert list(registers.dia(tmp_path / "nz.csv")) == [(2006, "F", "Amélie", 17), (2020, "M", "Kōwhai", 10)]
+
+
+def test_ibge2022_reads_sex_name_count(tmp_path):
+    (tmp_path / "br.csv").write_text("sex,name,count\nF,maria,12224470\nM,joao,3400000\n", encoding="utf-8")
+    assert list(registers.ibge2022(tmp_path / "br.csv")) == [(None, "F", "maria", 12224470), (None, "M", "joao", 3400000)]

@@ -120,7 +120,8 @@ def test_world_indian_spellings_agree(world_idx):
 
 
 def test_world_top_name_and_population(world_idx):
-    assert world_idx.lookup("mohammed").rank == 1
+    # Mohammed and Maria are within ~1% of each other; which leads is noise (docs/methodology.md, India).
+    assert {world_idx.lookup("mohammed").rank, world_idx.lookup("maria").rank} == {1, 2}
     assert 2.1e9 < world_idx.population < 2.3e9
 
 
@@ -134,5 +135,5 @@ def test_more_countries_common_names(cc, name, lo, hi):
 def test_snapshot_and_capped_countries():
     br, ar = _index(births.index_path("br")), _index(births.index_path("ar"))
     assert br.meta["cohorts"] is None and br.population == br.meta["population_full"]
-    assert br.meta["registers"]["ibge"]["listed"] + br.meta["registers"]["ibge"]["omitted"] == pytest.approx(190_755_799)
-    assert "high" not in {br.lookup("maria").est.confidence, ar.lookup("maria").est.confidence}
+    assert br.meta["registers"]["ibge2022"]["listed"] == 190_041_904  # IBGE 2022 names held by 20+ people
+    assert ar.lookup("maria").est.confidence != "high"

@@ -1,10 +1,10 @@
 # Methodology (v1: first names, India and World)
 
-How a typed first name becomes "about M people alive in India (or across 14 countries) share it".
-The web app offers two views: **India**, and **World**, which adds up fourteen countries: India, the
-US, the UK, Canada, France, Spain, Argentina, Brazil, Switzerland, Austria, Ireland, Poland, Finland and Belgium. Code: [`pipeline/namesake/estimate.py`](../pipeline/namesake/estimate.py) (math),
+How a typed first name becomes "about M people alive in India (or across 15 countries) share it".
+The web app offers two views: **India**, and **World**, which adds up fifteen countries: India, the
+US, the UK, Canada, France, Spain, Argentina, Brazil, Switzerland, Austria, Ireland, Poland, Finland, Belgium and New Zealand. Code: [`pipeline/namesake/estimate.py`](../pipeline/namesake/estimate.py) (math),
 [`build.py`](../pipeline/namesake/build.py) (US), [`india.py`](../pipeline/namesake/india.py) (India),
-[`births.py`](../pipeline/namesake/births.py) + [`registers.py`](../pipeline/namesake/registers.py) (the other twelve) and [`world.py`](../pipeline/namesake/world.py) (World).
+[`births.py`](../pipeline/namesake/births.py) + [`registers.py`](../pipeline/namesake/registers.py) (the other thirteen) and [`world.py`](../pipeline/namesake/world.py) (World).
 The US method comes first; [India](#india), [birth registers and censuses](#birth-registers-and-censuses) and [World](#world) follow.
 
 ## SSA births, weighted by survival
@@ -182,16 +182,75 @@ where the name ends and is never read. Initials ("S PRIYA", "PRIYA S") are skipp
 Tamil names were close to absent before: Harini went from 5,700 to 250,000, Dharshini from 63 (not in
 the data) to 230,000, Janani from 33,000 to 190,000.
 
-**Lists without sex** (Delhi, UP, Tamil Nadu) are split into girls and boys by name, because a list that
+**Lists without sex** (Delhi, UP, Tamil Nadu, Haryana) are split into girls and boys by name, because a list that
 leans to one sex would otherwise give that sex's names too much weight (NEET lists lean female, Delhi's
 lotteries male). A name's sex comes from the voter rolls (500+ entries, 85%+ one sex) or, failing that,
-from the lists that do carry sex (10+ holders, 85%+ one sex). Names of unknown sex are split in the
-list's own ratio, which leaves their share of the list unchanged. By name, Delhi's lists are 41% girls,
-UP's 47%, Tamil Nadu's 55%. Unknown-sex names are 42%, 35% and 65% of candidates: in Tamil Nadu mostly
-names the rolls don't hold.
+from the lists that carry sex themselves (Maharashtra, MP, Jharkhand, Rajasthan; 10+ holders, 85%+ one
+sex), never from a list split this way. Names of unknown sex are split in the list's own ratio, which
+leaves their share of the list unchanged. By name, Delhi's lists are 42% girls, UP's 47%, Tamil Nadu's
+55%. Unknown-sex names are 42%, 34% and 64% of candidates: in Tamil Nadu mostly names the rolls don't hold.
 
-Karnataka was tried and dropped: KEA's public NEET score list and seat-allotment lists carry roll
-numbers, ranks and colleges but no names.
+**Rajasthan's under-25s too** (5.7% of India: 68.5M in Census 2011), from every 2026 merit list in the
+counselling board's public notifications. They carry sex and the candidate's home state: 3,131
+candidates from other states are left out, leaving 15,463 (47% girls); 8 rows could not be read.
+Khushi went from 1.35M to 1.67M, Harshit from 1.31M to 1.64M.
+
+**Gujarat's under-25s too** (5.0% of India: 60.4M in Census 2011), whose voter rolls can't be used at
+all. ACPUGMEC's "General Merit List" for each 2026 MBBS/BDS round ranks every candidate; the
+per-category lists are subsets and are never opened, and the category rank printed on some rows only
+marks where the name starts. A girl's row ends in a glued-on "F" (girls' given names lean that way 3 to
+1); when the last word is a known boy's name ending in F (Ashraf, Latif), the F is kept as part of it. Rows mix "SURNAME OWN FATHER" with "OWN FATHER SURNAME", so
+the own name is picked as for Maharashtra's CET lists, plus two-word names ("MAHI CHAUDHARI"), in two
+passes: words the first pass finds held evenly by girls and boys (Chaudhary, which the rolls also hold
+as a given name) are treated as surnames the second time. Names shared evenly by girls and boys then
+hold 1.1% of candidates (Patel and Chaudhari led the list before). 15,651 candidates (56% girls); about
+4% of rows could not be read. Gujarati names had been near absent: Hetvi went from 4,500 to 113,000,
+Dhruvi from 23,000 to 159,000, Het from 34,000 to 162,000. Gujarat's adults are still not counted: its
+rolls stay excluded.
+
+**Punjab's and Haryana's under-25s too** (2.3% and 2.1% of India: 27.7M and 25.4M in Census 2011).
+BFUHS publishes each 2026 MBBS/BDS round's merit list with sex and an "eligible for 85% state quota"
+column, which marks Punjab's own candidates: 590 others are left out, leaving 5,511 (69% girls). Later
+rounds' lists wrap a row over up to two lines; 664 rows still could not be read, most of them
+candidates already counted from round 1. Haryana's UHSR posts a "merit list cum allotment" per round
+with no sex column (split by name: 58% girls) and no domicile column, so like UP's it includes some
+candidates from other states; 7,930 candidates. Only the first words after the registration number are
+read; the category, course and college that follow never are. Punjabi names had been thin:
+Jashanpreet went from 63 (not in the data) to 70,000, Gurleen from 11,000 to 109,000, Harleen from
+11,000 to 58,000.
+
+**Andhra Pradesh's under-25s too** (4.1% of India: 49.4M, the state as it has been since Telangana
+split off in 2014). Dr NTR UHS publishes the 2026-27 MBBS/BDS merit lists for the competent-authority
+quota, the state's own seats, with sex and local area; the 490 non-local (APNL) candidates are left
+out, leaving 14,029 (59% girls); 934 rows could not be read. Telugu names put the family name first
+("GORANTLA SAI DEEPAK"), so the own name is the first full word after it (an initial standing for the
+family name is skipped). Compound given names count under their first word, as the page reads what
+people type, and some of those lead names are shared by girls and boys (Sai, Venkata, Naga, Satya):
+they make up most of the 10% of candidates holding evenly shared names. Without them it is 3.1%, of
+which Reddy, Shaik and Gari (own-name-first rows) are about 0.8%. Sai went from 630,000 to 1.36M,
+Jahnavi from 60,000 to 163,000, Hasini from 45,000 to 112,000.
+
+**Telangana's under-25s too** (2.9% of India: 35.0M in Census 2011), a state the voter rolls lack.
+KNRUHS's 2026-27 MBBS/BDS merit lists for the competent-authority quota (the state's own seats) carry
+sex as F/M; the category codes after it are never read. 18,527 candidates (73% girls); 131 rows could
+not be read. Names are read surname first as for Andhra Pradesh, which suits Telugu names but not every
+Muslim name: in "MOHAMMED ABDUL RAHMAN" Mohammed is taken as the family name, so such rows count as
+Abdul. One exception is made: a two-word name ending in a women's honorific (Begum, Bee, Bi, Khatoon,
+Khanam, Unnisa) is read own name first ("FATIMA BEGUM"), or Begum alone would have gained 74,000. A
+general picker that checks which end is a given name was tried and did no better here (the rolls hold
+Begum as a given name too). Fatima went from 545,000 to 779,000, Sahasra from 19,000 to 76,000, Sai
+from 1.36M to 1.91M.
+
+**Measured states lower Muhammad.** NEET lists hold fewer Muhammads than the adults' projection gave
+those states' young, so each NEET state lowers India's Muhammad count (21.5M to 20.5M with Rajasthan,
+Gujarat, Punjab and Haryana).
+Some of that may be real, but NEET candidates under-represent poorer families, and so likely Muslim
+families too. In World, Maria (21.6M) now edges out Mohammed (21.3M).
+
+Tried and dropped: **Karnataka** (KEA's public NEET score list and seat-allotment lists carry roll
+numbers, ranks and colleges but no names) and, for now, **West Bengal** (WBMCC's PDFs use a font with no
+character map, so the text reads as glyph numbers and would need OCR; only later-round lists are still
+up).
 
 The effect of UP is large: Anshika went from 79,000 to 740,000, Ananya from 100,000 to 680,000, Aditya
 from 860,000 to 2.0M. Rajesh fell 8%, because UP's young no longer get the adults' projection.
@@ -213,8 +272,8 @@ The upper bound allows the projected children to be twice what the adults sugges
 ### Known limitations (India)
 
 - A 2017 snapshot of adults; children are projected, not measured.
-- **Young names outside Maharashtra, UP, MP, Jharkhand, Tamil Nadu and Delhi, and all Gujarati names, can be missing outright.**
-  A name given mostly after 2000 outside those six, or mostly in Gujarat (whose rolls are unusable), may
+- **Young names outside Maharashtra, UP, MP, Jharkhand, Tamil Nadu, Rajasthan, Gujarat, Punjab, Haryana, Andhra Pradesh, Telangana and Delhi, and older Gujarati names, can be missing outright.**
+  A name given mostly after 2000 outside those twelve, or held mostly by Gujarat's adults (whose rolls are unusable), may
   have no spelling above the 100-entry cut, and then gets the "not in the data" estimate (about 60
   people), which is not a count. Abhiruchi shows only its older bearers in UP, MP and Bihar (176 roll
   entries). Aarav, India's top boy's name of the 2010s, comes out at about 170,000, from Delhi's
@@ -234,7 +293,7 @@ The upper bound allows the projected children to be twice what the adults sugges
 
 ## Birth registers and censuses
 
-Twelve countries publish official name lists. Birth registers count babies per exact spelling, year
+Thirteen countries publish official name lists. Birth registers count babies per exact spelling, year
 and sex; census and population-register snapshots count people alive on one date. Switzerland's
 list is both: residents on one date, broken down by birth year.
 
@@ -247,13 +306,14 @@ list is both: residents on one date, broken down by birth year.
 | France | INSEE, Fichier des prénoms | births | 1926-2025 | under 5 a year | 66.6M (all) | up to high |
 | Argentina | RENAPER via datos.gob.ar | births | 1926-2015 | nothing | 39.9M of 45.9M (87%) | medium at most |
 | Spain | INE, residents on 1 Jan 2025 | snapshot | - | under 20 people | 47.9M (all) | up to high |
-| Brazil | IBGE 2010 census via brasil.io | snapshot | - | under 20 people per sex | 212.8M (all) | medium at most |
+| Brazil | IBGE 2022 census (Nomes no Brasil API) | snapshot | - | under 20 people nationally | 212.8M (all) | up to high |
 | Switzerland | BFS STATPOP, residents on 31 Dec 2025 by birth year | residents | 1926-2025 | names with under 3 residents | 9.0M (all) | up to high |
 | Austria | Statistik Austria (OGDEXT_VORNAMEN_1) | births | 1984-2025 | names given once in 1984-2025 | 4.2M of 9.1M (46%) | up to high |
 | Ireland | CSO (VSA50 boys, VSA60 girls) | births | 1964-2025 | under 3 a year | 4.3M of 5.3M (81%) | up to high |
 | Poland | PESEL register, 20 Jan 2026 (dane.gov.pl) | snapshot | - | under 2 people per sex | 38.1M (all) | up to high |
 | Finland | DVV population register, 4 Aug 2026 | snapshot | - | under 5 people per sex | 5.6M (all) | up to high |
 | Belgium | Statbel, residents on 1 Jan 2017 by municipality | snapshot | - | under 5 people in a municipality | 11.8M (all) | medium at most |
+| New Zealand | DIA birth registrations | births | 1926-2025 | under 10 a year | 5.3M (all) | medium at most |
 
 ### Estimate
 
@@ -290,19 +350,20 @@ that are rare overall (under 3 Swiss residents; given once in Austria since 1984
 is about 0.3% of people, but the real gap is ten times that: the Swiss lists hold 8.86M of the
 9,127,100 residents STATPOP counted on 31 Dec 2025, 2.9% short, and Austria's 2021-24 lists are
 2.5-2.9% short of its live births (86,078; 82,627; 77,605; 77,238). Switzerland therefore uses the
-known total, as Brazil does. Austria can't: its 1984-2009 lists cover citizens only, whose births
+known total. Austria can't: its 1984-2009 lists cover citizens only, whose births
 aren't published, so it is treated as complete and its counts run about 3% high, inside the range.
 A Swiss name in no list has at most 2 residents. (Statistics Canada's
 "proportion" column is a share of the *listed* names only, so it can't give real birth totals.)
 
-Brazil is the exception: there the fit would put only 2.9M people outside the list, but the census
-counted 190,755,799 people and the list holds 181.2M. The known total is used instead.
+Brazil's census total can't be used the same way: of its 203.1M residents, about 8M (3.9%) were
+imputed by IBGE without a name. The list holds 190.0M; the fit puts 4.3M under the cut of 20, close
+to the ~5M gap left once the imputed are set aside, so the fit is used (tail check 1.17×).
 
 ### Country caveats
 
-- **Brazil** is a 2010 snapshot: nobody born since (about 1 in 5 Brazilians) is in it, so their
-  names are assumed to match the 2010 mix. Names that took off after 2010 are undercounted. Medium
-  confidence at most. The brasil.io compilation is licensed CC BY-SA 4.0.
+- **Brazil** is the 2022 census (residents on 1 Aug 2022), read from IBGE's public names API by
+  `scripts/ibge_names.py`, per sex, every name held by 20+ people. Babies born since (about 3% of
+  Brazilians) are assumed to share the 2022 mix. It replaced the 2010 census, which missed 1 in 5.
 - **Argentina's** yearly totals don't track births: 1990-96 list 1.1-1.35M names a year against
   about 700k births, and 1980, 1997 and 2009 hold half the usual number of distinct names. No name is
   double-counted across accent forms (under 0.1% of any year), so shares within a year are used, but
@@ -315,6 +376,13 @@ counted 190,755,799 people and the list holds 181.2M. The known total is used in
   total sets the denominator; the 2.47M left out are not added to any name. A name spread thinly
   (Aarav) is undercounted and can hide up to 4 people in each of 588 municipalities per sex, which
   the range carries. Nobody born since 2017 is in it. Medium confidence at most.
+- **New Zealand** lists only names given 10+ times a year, which hides about 45% of babies born in
+  the 2020s (about 12% in 1950). Those hidden babies are estimated with the Zipf fit, which against approximate
+  published birth counts (about 49k in 1950, 64k in 2010, 58k in 2024) is within 4% for 1950-2010 but about 12% high for 2020 and 25% high for 2024.
+  So names given mostly since 2015 come out up to 20% low. Yearly birth totals would fix it, but
+  Stats NZ offers them only as an interactive Infoshare export. A few rows of the file use other
+  encodings than its code page 850; the four that change a name (Björn, Esmé, Zoé, Kōwhai) are
+  mended in `registers.DIA_FIXES`. Medium confidence at most.
 - **Finland's** register list covers Finnish citizens (5.4M of 5.6M residents); foreign residents'
   names are assumed to follow the same mix.
 - **Austria's** lists for 1984-2009 cover babies with Austrian citizenship only; from 2010 every
@@ -327,14 +395,14 @@ rough. They are always low confidence.
 
 ## World
 
-World adds the fourteen countries together: **2.29B people**, 28% of the world's 8.23B (UN WPP 2024).
-It is not a global estimate. No dataset counts first names for the other 72%, and stretching fourteen
-countries to cover them would mostly be guesswork. The page says "across 14 countries" (the count
+World adds the fifteen countries together: **2.29B people**, 28% of the world's 8.23B (UN WPP 2024).
+It is not a global estimate. No dataset counts first names for the other 72%, and stretching fifteen
+countries to cover them would mostly be guesswork. The page says "across 15 countries" (the count
 comes from the data) but, by choice, never names them; this document does.
 
 ### Spelling or sound
 
-The thirteen non-Indian countries ("the West" below) publish exact spellings; India's rolls can only
+The fourteen non-Indian countries ("the West" below) publish exact spellings; India's rolls can only
 be matched by sound. Applying India's sounds-alike key to Western names would merge different
 names: Paul/Paula, Eric/Erica, Joe/Zoe, Alexander/Alexandra. Measured on the US, UK and Canada lists,
 a third of people would get a different name's count mixed into theirs. So World keeps exact spellings for the West and adds
@@ -350,7 +418,7 @@ India's people per sound. **Whichever side holds more people with a sound decide
 A spelling no Western list has (Raajes) gets India's count alone. A country that doesn't list a name
 adds 0 to the count but its unlisted ceiling to the high end of the range. Confidence is the
 confidence of the largest part. A name in no list anywhere gets each country's unlisted estimate,
-added up (about 500 people, 32-2,600).
+added up (about 530 people, 33-3,300).
 
 ### Rank and rarer-than
 
@@ -362,15 +430,19 @@ is compared against those shares.
 ### Known limitations (World)
 
 - Every limit of the countries above, including the people the UK, Canadian and Argentine lists
-  don't reach and Brazil's post-2010 children.
+  don't reach and Brazil's children born since August 2022.
 - 72% of the world is not covered: China, Indonesia, Pakistan, Nigeria, Bangladesh, Mexico, Germany
   and more. None publishes first-name counts we could find. Australia was considered: its states and
   data.gov.au publish only top-100 lists, which can't give a count for any name outside the top 100.
 - Official lists that exist but aren't used: Czechia's interior ministry stopped publishing counts
   after 2016; Sweden's SCB stopped in 2024; Denmark offers only a per-name search; Norway lists only
-  names with 200+ bearers. New Zealand's DIA list (1900+, 10+ a year) is read but not yet used: it
-  hides about 45% of recent babies, and the fit overstates them by up to 25%, so it waits for Stats
-  NZ's births per year.
+  names with 200+ bearers.
+- Also checked and left out (Dec 2026): Pakistan, Afghanistan, Sri Lanka and the UAE publish no
+  first-name counts; Nepal's voter roll is a per-person search site with anti-scraping traps, so it
+  isn't bulk-collected; Israel's full list (CBS, 1949-2024) is in Hebrew and Arabic script only;
+  Argentina's 2012-2024 list counts every given name separately, so first names can't be told from
+  middle names; the Netherlands, Italy and Germany offer per-name search or city lists only; Latvia's
+  statistics site didn't respond.
 - Countries without official lists are never filled in from social-media profiles: those count
   accounts, not people, and can't give ages.
 - Where India and the West hold similar numbers of a sound (Omar: 150k vs 153k), a small change in

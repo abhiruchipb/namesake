@@ -115,16 +115,6 @@ def ine(path: Path):
         wb.close()
 
 
-def ibge(path: Path):
-    """IBGE 2010 census via brasil.io, Brazil: people per first name and sex, 20+ per sex. A snapshot."""
-    rows = duckdb.connect().execute(f"""
-        SELECT first_name, CAST(frequency_female AS INT), CAST(frequency_male AS INT)
-        FROM read_csv('{path.as_posix()}', header = true, all_varchar = true)""").fetchall()
-    for name, female, male in rows:
-        for sex, n in (("F", female), ("M", male)):
-            if name and n:
-                yield None, sex, name, n
-
 
 def _sheet(path: Path, sheet: str | None, first: str):
     """Rows of one sheet (None: the first) after the header row whose first cell is `first`."""
@@ -220,3 +210,14 @@ def statbel(path: Path):
         wb.close()
     for name, n in totals.items():
         yield None, sex, name, n
+
+
+def ibge2022(path: Path):
+    """IBGE 2022 census, Brazil: residents on 1 Aug 2022 per first name and sex, names held by 20+ people
+    nationally (sex,name,count), fetched by scripts/ibge_names.py. A snapshot."""
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = csv.reader(f)
+        next(rows)
+        for sex, name, n in rows:
+            if name and (n := _int(n)):
+                yield None, sex, name, n

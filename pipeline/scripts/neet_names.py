@@ -1,6 +1,6 @@
 """First-name counts from a state's NEET-UG counselling merit lists -> <raw>/neet_<state>_first_names.csv.
 
-Usage (from pipeline/): python scripts/neet_names.py <state> ../data/raw [out_dir]   (states: up, mp, jh, tn)
+Usage (from pipeline/): python scripts/neet_names.py <state> ../data/raw [out_dir]   (states: up, mp, jh, tn, rj, gj, pb, hr, ap, tg)
 
 Each state's medical counselling body publishes the candidates registered for its MBBS/BDS rounds,
 one row per candidate with the NEET roll number and the candidate's own name first. Every round's
@@ -19,6 +19,7 @@ import csv
 import hashlib
 import html
 import io
+import json
 import re
 import sys
 import time
@@ -32,11 +33,11 @@ from pypdf import PdfReader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from namesake.fold import fold  # noqa: E402
-from namesake.normalize import parse  # noqa: E402
+from namesake.normalize import key, parse  # noqa: E402
 
 MIN = 5  # names held by fewer candidates are only counted in the total
 UA = "Mozilla/5.0 (namesake research; aggregate counts)"
-SEX = {"male": "M", "female": "F"}
+SEX = {"male": "M", "female": "F", "m": "M", "f": "F"}
 
 
 def opener():
@@ -110,6 +111,94 @@ def tn() -> list[tuple[str, str]]:
     return out
 
 
+def rj() -> list[tuple[str, str]]:
+    """Rajasthan (ug.neetrajasthan.com): every merit list in the site's public notifications feed, the
+    same JSON its home page reads. Rows: SNo, reg ID, roll, name, father's name, gender, domicile, ..."""
+    op, site = opener(), "https://ug.neetrajasthan.com"
+    notes = json.loads(op.open(f"{site}/api/v1/user/getAllNotifications", timeout=120).read())["data"]
+    out = []
+    for n in notes:
+        if "merit list" in n["title"].lower() and n["attachment"].endswith(".pdf"):
+            out.append((n["title"][:90], text_of(op.open(f"{site}/notifications/{n['attachment']}", timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
+def gj() -> list[tuple[str, str]]:
+    """Gujarat ACPUGMEC (medadmgujarat.org): the "General Merit List" of each 2026 MBBS/BDS round, which
+    ranks every candidate (the per-category lists are subsets and are never opened; NRI lists skipped)."""
+    op = opener()
+    page = op.open("https://medadmgujarat.org/ug/home.aspx", timeout=120).read().decode("utf-8", "replace")
+    out = []
+    for href, text in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', page, re.S):
+        if " ".join(re.sub(r"<[^>]+>", " ", text).split()) == "General Merit List" and "/UG2026/MERIT/" in href:
+            out.append((href.rsplit("/", 1)[1], text_of(op.open(urllib.parse.quote(href, safe=":/?=&"), timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
+def pb() -> list[tuple[str, str]]:
+    """Punjab BFUHS (admission.bfuhsonline.ac.in/mbbs_bds/mbbsbds.asp): every 2026 MBBS/BDS merit list but NRI's."""
+    op, page_url = opener(), "https://admission.bfuhsonline.ac.in/mbbs_bds/mbbsbds.asp"
+    page = op.open(page_url, timeout=120).read().decode("utf-8", "replace")
+    out = []
+    for href, text in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S | re.I):
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+        if re.search(r"merit", title, re.I) and not re.search(r"NRI", title + href) and "MBBS2026" in href:
+            url = urllib.parse.urljoin(page_url, urllib.parse.quote(href, safe="/.:"))
+            out.append((title[:90], text_of(op.open(url, timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
+def ap() -> list[tuple[str, str]]:
+    """Andhra Pradesh, Dr NTR UHS (drntr.uhsap.in/index/Notifications): the 2026-27 MBBS/BDS merit lists for
+    the competent-authority quota (CQ), the state's own seats; management quota and NRI lists are skipped."""
+    op, base = opener(), "https://drntr.uhsap.in/index/"
+    page = op.open(base + "Notifications", timeout=180).read().decode("utf-8", "replace")
+    out = []
+    for href, text in dict.fromkeys(re.findall(r'<a[^>]+href="(notification/[^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S | re.I)):
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+        if "MBBS" in title and re.search(r"\bCQ\b", title) and re.search(r"merit", title, re.I) and "2026" in title:
+            out.append((title[:90], text_of(op.open(base + href, timeout=900).read())))
+            time.sleep(1)
+    return out
+
+
+def tg() -> list[tuple[str, str]]:
+    """Telangana KNRUHS: the 2026-27 MBBS/BDS merit lists (final, addenda, corrigenda) for the competent-
+    authority quota, the state's own seats, found through the notifications page's search, page by page."""
+    op, base = opener(), "https://www.knruhs.telangana.gov.in/admission-notification/"
+    out, seen = [], set()
+    for p in range(1, 21):
+        page = op.open(f"{base}?results_page={p}&search=MBBS", timeout=180).read().decode("utf-8", "replace")
+        rows = re.findall(r"<tr>(.*?)</tr>", page, re.S)
+        if not rows:
+            break
+        for tr in rows:
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", tr)).split())
+            href = re.search(r'href="([^"]+\.pdf)"', tr)
+            if (href and href.group(1) not in seen and "COMPETENT AUTH" in title.upper()
+                    and "MERIT LIST" in title.upper() and "2026-27" in title):
+                seen.add(href.group(1))
+                out.append((title[:90], text_of(op.open(href.group(1), timeout=900).read())))
+        time.sleep(1)
+    return out
+
+
+def hr() -> list[tuple[str, str]]:
+    """Haryana UHSR (uhsrugcounselling.com/Notice): each round's "Provisional Merit List cum Allotment"."""
+    op, site = opener(), "https://uhsrugcounselling.com"
+    page = op.open(f"{site}/Notice", timeout=120).read().decode("utf-8", "replace")
+    out = []
+    for href, text in re.findall(r"""href=['"]([^'"]*Notifications/\d+\.PDF)[^'"]*['"][^>]*>(.*?)</a>""", page, re.S | re.I):
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+        if re.search(r"Merit List", title, re.I):
+            out.append((title[:90], text_of(op.open(urllib.parse.urljoin(site + "/", href), timeout=600).read())))
+            time.sleep(1)
+    return out
+
+
 # Per state: the fetcher, and a row pattern with groups roll, name and, where the list has them, sex,
 # dom (state domicile) and dob. With dob, a candidate is known by name and birth date, so a repeater
 # on several years' lists (a new roll number each year) is counted once.
@@ -124,19 +213,91 @@ STATES = {
     # The token after the name (community) only marks where the name ends; it is never read.
     "tn": (tn, re.compile(r"^\s*\d+\s+\d\d[A-Z]{2}\d+\s+(?P<roll>\d{10})\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+\S+"
                           r"\s+\d{1,3}\s+\d+\s*$", re.M)),
+    "rj": (rj, re.compile(r"^\s*\d+\s+[A-Z]{2}\d+\s+(?P<roll>\d{10})\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+"
+                          r"(?P<sex>(?i:male|female|transgender))\s+(?P<dom>\S+)", re.M)),
+    # ID, roll, merit no, [category rank: only skipped, never read], AIR, score, percentile, name, [remark],
+    # then "F" glued on for a girl (nothing for a boy); a last word that is a boy's name ending in F (ASHRAF) keeps it.
+    "gj": (gj, re.compile(r"^\s*\d+\s+(?P<roll>\d{10})\s+[\d.]+\s+(?:[A-Z]{2}-[\d.]+\s+)?\d+\s+\d+\s+[\d.]+\s+"
+                          r"(?P<name>[A-Za-z][A-Za-z .']*?)(?:(?P<girl>F)|\s+(?:-?\d+)+(?P<girl2>F)?)?\s*$", re.M)),
+    # Merit no, registration, roll, marks, rank, name, gender, father's name, category (skipped), and
+    # "eligible for 85% state quota" Yes/No: Punjab's own candidates. Later lists wrap the row after gender.
+    "pb": (pb, re.compile(r"^\s*\d+\s+\d{5,7}\s+(?P<roll>\d{10})\s+\d+\s+\d+\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+"
+                          r"(?P<sex>(?i:male|female|transgender))(?:.*\n(?!\s*\d+\s+\d{5,7}\s+\d{10}\b)){0,2}?.*?"
+                          r"\b(?P<dom>(?i:yes|no))\s*$", re.M)),
+    # SNo, AIR, score, 7-digit registration (the "roll" here), then the name; only its first two words
+    # are taken (what follows, category, course and college, is never read). Lists carry no sex.
+    "hr": (hr, re.compile(r"^\s*\d+\s+\d+\s+\d+\s+(?P<roll>26\d{5})\s+(?P<name>[A-Za-z][A-Za-z.']*(?:\s+[A-Za-z][A-Za-z.']*)?)", re.M),
+           re.compile(r"\b26\d{5}\b")),
+    # Registration ID, roll, rank, score, name (surname first), gender, category (only a separator, never
+    # read), local area.
+    "ap": (ap, re.compile(r"^\s*\d+\s+\S+\s+(?P<roll>\d{10})\s+\d+\s+\d+\s+(?P<name>[A-Za-z][A-Za-z .']*?)\s+"
+                          r"(?P<sex>(?i:male|female|transgender))\s+\S+\s+(?P<dom>\S+)", re.M)),
+    # SNo, roll, rank, score, normalised score, name (surname first), sex as F/M, category codes (never
+    # read). The name is greedy: the last standalone F/M is the sex, since a middle initial can be F or M.
+    "tg": (tg, re.compile(r"^\s*\d+\s+(?P<roll>\d{10})\s+\d+\s+[\d.]+\s+[\d.]+\s+(?P<name>[A-Za-z][A-Za-z .']*)\s+"
+                          r"(?P<sex>[FM])\s+\S.*$", re.M)),
 }
+MIXED_ORDER = ("gj",)  # rows read SURNAME OWN FATHER or OWN FATHER SURNAME: pick the own name (own_index)
+SURNAME_FIRST = ("ap", "tg")  # Telugu order, SURNAME OWN [...]: the own name is the first full word after the surname
+
+
+def after_surname(name: str) -> str:
+    """"GORANTLA SAI DEEPAK" -> "SAI DEEPAK"; "K SRAVANI" (an initial for the surname) stays, parse() skips the K."""
+    words = name.split()
+    if len(words) == 2 and key(words[1]) in HONORIFIC_SUFFIXES:  # "FATIMA BEGUM": own name first
+        return words[0]
+    return " ".join(words[1:]) if len(words) > 1 and len(key(words[0])) > 1 else name
+
+
+HONORIFIC_SUFFIXES = frozenset("begum bee bi khatoon khatun khanam unnisa".split())  # women's, never the own name here
+
+
+def own_index(words: list[str], sex: str, given: dict[str, str]) -> int:
+    """cet_names.own_name, plus two-word names: "MAHI CHAUDHARI" (a given name, then not one) is own-name first."""
+    from cet_names import own_name
+    if len(words) == 2 and given.get(fold(key(words[0]))) and not given.get(fold(key(words[1]))):
+        return 0
+    return own_name(words, sex, given)
+
+
+def even_names(names: collections.Counter) -> set[str]:
+    """Names held about evenly by girls and boys (20+ holders, 25-75% girls): surnames or fathers' names."""
+    by = collections.defaultdict(collections.Counter)
+    for (k, s), n in names.items():
+        by[k][s] += n
+    return {k for k, c in by.items() if c.total() >= 20 and 0.25 <= c["F"] / c.total() <= 0.75}
+
+
+def pick_own(rows: list[tuple[list[str], str]], given: dict[str, str]) -> collections.Counter:
+    """Mixed-order lists, in two passes: words the first pass finds shared evenly by girls and boys are
+    surnames (Chaudhary is also a given name on the rolls), so they leave `given` and the own name is picked again."""
+    def count(g):
+        out = collections.Counter()
+        for words, sex in rows:
+            try:
+                out[(parse(words[own_index(words, sex, g)]).key, sex)] += 1
+            except ValueError:
+                pass
+        return out
+    surnames = {fold(k) for k in even_names(count(given))}
+    return count({k: s for k, s in given.items() if k not in surnames})
+
+
+# Domicile values meaning the list's own state: MP and Punjab yes/no; Rajasthan the home state; Andhra
+# Pradesh its local areas (AU, SVU, zones G-I to G-III; APNL, non-local, is left out).
+HOME = ("yes", "rajasthan", "au", "svu", "g-i", "g-ii", "g-iii")
 ROLL = re.compile(r"\b\d{10}\b")
-SEXED = ("mh_cet", "neet_mp", "neet_jh")  # lists with their own sex column
+SEXED = ("mh_cet", "neet_mp", "neet_jh", "neet_rj", "neet_gj", "neet_pb", "neet_ap", "neet_tg")  # lists with their own sex column
 
 
-def name_sexes(raw: Path) -> dict[str, str]:
+def name_sexes(raw: Path, skip: str = "") -> dict[str, str]:
     """Sounds-alike name -> "F"/"M": clear given names on the voter rolls, then names 85%+ one sex
     among 10+ holders on the lists that carry sex themselves (never a file split by name: circular)."""
     from cet_names import given_names
     known = given_names(raw)
     by = collections.defaultdict(collections.Counter)
-    for src in SEXED:
-        for r in csv.DictReader(open(raw / f"{src}_first_names.csv", encoding="utf-8")):
+    for path in (raw / f"{src}_first_names.csv" for src in SEXED if src != skip):  # never the list being built
+        for r in csv.DictReader(open(path, encoding="utf-8")) if path.exists() else ():
             if r["first_name"] != "__total__" and r["sex"] in ("F", "M"):
                 by[fold(r["first_name"])][r["sex"]] += float(r["count"])
     for k, c in by.items():
@@ -195,17 +356,25 @@ def resplit(path: Path, raw: Path):
 
 
 def main(state: str, raw: Path, out_dir: Path):
-    fetch, row = STATES[state]
-    names, seen, stats = collections.Counter(), set(), collections.Counter()
+    fetch, row, ids = (*STATES[state], ROLL)[:3]  # ids: what a row's ID looks like, for the unparsed count
+    names, seen, stats, pending = collections.Counter(), set(), collections.Counter(), []
+    if state in MIXED_ORDER:
+        given = name_sexes(raw, skip=f"neet_{state}")
     for title, text in fetch():
         rows = list(row.finditer(text))
-        stats["unparsed rows"] += len(set(ROLL.findall(text)) - {m["roll"] for m in rows})
+        stats["unparsed rows"] += len(set(ids.findall(text)) - {m["roll"] for m in rows})
         new = 0
         for m in rows:
             d = m.groupdict()
             d["sex"], d["dob"] = d.get("sex") or d.get("sex2"), d.get("dob") or d.get("dob2")
+            if "girl" in d:
+                # No remark: the F may be a boy's own last letter (ASHRAF): a known boy's name keeps it.
+                if d["girl"] and given.get(fold(key(d["name"].split()[-1] + "F"))) == "M":
+                    d["name"], d["girl"] = d["name"] + "F", None
+                d["sex"] = "female" if d["girl"] or d["girl2"] else "male"
             try:
-                first = parse(d["name"]).key
+                first = (None if state in MIXED_ORDER  # mixed: picked after the loop
+                         else parse(after_surname(d["name"]) if state in SURNAME_FIRST else d["name"]).key)
             except ValueError:
                 stats["no first name"] += 1
                 continue
@@ -216,19 +385,27 @@ def main(state: str, raw: Path, out_dir: Path):
                 continue
             seen.add(h)
             new += 1
-            if (d.get("dom") or "yes").lower() != "yes":
+            if (d.get("dom") or "yes").lower() not in HOME:
                 stats["other state"] += 1
                 continue
             sex = SEX.get(d["sex"].lower()) if d.get("sex") else "*"
             if not sex:
                 stats["sex not F/M"] += 1  # too few to give their own shares
                 continue
-            names[(first, sex)] += 1
+            if first is None:
+                pending.append((d["name"].split(), sex))
+            else:
+                names[(first, sex)] += 1
         print(f"  {len(rows):>7,} rows, {new:>7,} new  {title}", flush=True)
+    if pending:
+        names = pick_own(pending, given)
     if not names:
         sys.exit("no rows parsed: the list layout may have changed")
     print(f"done: candidates {names.total():,}; " + " ".join(f"{k} {v:,}" for k, v in stats.items()))
     print("top 25:", ", ".join(f"{k}/{s} {n}" for (k, s), n in names.most_common(25)))
+    if all(s in ("F", "M") for _, s in names):  # check: surnames or fathers' names counted as own names
+        even = sum(n for (k, _), n in names.items() if k in even_names(names))
+        print(f"names shared evenly by girls and boys: {even / names.total():.1%} of candidates (want ~3%)")
     if any(s == "*" for _, s in names):
         names = split_by_sex(names, raw)
     write(names, out_dir / f"neet_{state}_first_names.csv")

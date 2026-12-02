@@ -107,15 +107,15 @@
   "dl_ews": {
     "file": "dl_ews_first_names.csv",
     "url": "https://ewsadmissions.delhi.gov.in/circular",
-    "sha256": "742b6e72515c722eee9463612ca00f43c8fc3c9bab58847d36a0445b0c515926",
-    "bytes": 30818,
+    "sha256": "753913bb4a6be0effcb621be4f9befcecfa22e03f4080688d329beb8b3e1cfd9",
+    "bytes": 30533,
     "pinned": "2026-12-02"
   },
   "neet_up": {
     "file": "neet_up_first_names.csv",
     "url": "https://upneet.gov.in/",
-    "sha256": "a1efe92b69d661c6ee76abb75bff870bd5baebe85c5651dafd1d98b5a44ad228",
-    "bytes": 17894,
+    "sha256": "4b47788be74002280dff7b751f04fb9f0afe029a0d02e5d326e42092deab854c",
+    "bytes": 17713,
     "pinned": "2026-12-02"
   },
   "neet_mp": {
@@ -198,8 +198,57 @@
   "neet_tn": {
     "file": "neet_tn_first_names.csv",
     "url": "https://tnmedicalselection.net/",
-    "sha256": "7ef39c18f3be019504dda8e687bb22f92a30043a44cf82a2dbba8054335b36dd",
-    "bytes": 22670,
+    "sha256": "9e4a2dc8ba5f99baaae9e8ab6bab3b2aa3225612df5fd541800d508256f00483",
+    "bytes": 22222,
+    "pinned": "2026-12-02"
+  },
+  "neet_rj": {
+    "file": "neet_rj_first_names.csv",
+    "url": "https://ug.neetrajasthan.com/",
+    "sha256": "33a2aa52d87f7964ce74a689b5aca9134a4f77cbb80ccdcb632ac8528fd5edd7",
+    "bytes": 8165,
+    "pinned": "2026-12-02"
+  },
+  "neet_gj": {
+    "file": "neet_gj_first_names.csv",
+    "url": "https://medadmgujarat.org/ug/home.aspx",
+    "sha256": "db15e6b813687f26c73b6b3a3429a821504771919ff3bad5f869eeb5eb6385cf",
+    "bytes": 11472,
+    "pinned": "2026-12-02"
+  },
+  "neet_pb": {
+    "file": "neet_pb_first_names.csv",
+    "url": "https://admission.bfuhsonline.ac.in/mbbs_bds/mbbsbds.asp",
+    "sha256": "5d061af681bb256dd5340e23b24945e5714ce6cfdd06f6e35c284ddec7efa826",
+    "bytes": 4253,
+    "pinned": "2026-12-02"
+  },
+  "neet_hr": {
+    "file": "neet_hr_first_names.csv",
+    "url": "https://uhsrugcounselling.com/Notice",
+    "sha256": "acf53fdeaf226652b1bcbcf02a40c8e638f4b5af7ecb0b62d4cf6b3de861e0a2",
+    "bytes": 4762,
+    "pinned": "2026-12-02"
+  },
+  "neet_ap": {
+    "file": "neet_ap_first_names.csv",
+    "url": "https://drntr.uhsap.in/index/Notifications",
+    "sha256": "c3849ae384b685718ff3a1819c7ad597ea89fa05d348c08db9132f2176a398cd",
+    "bytes": 7671,
+    "pinned": "2026-12-02"
+  },
+  "neet_tg": {
+    "file": "neet_tg_first_names.csv",
+    "url": "https://www.knruhs.telangana.gov.in/admission-notification/",
+    "sha256": "be926ce9c9351deb444f7a7fcd3e4df6b71c8a08859da057c707768c56ca4369",
+    "bytes": 9624,
+    "pinned": "2026-12-02"
+  },
+  "ibge2022": {
+    "file": "ibge_nomes_2022.csv",
+    "url": "https://servicodados.ibge.gov.br/api/v3/nomes/2022/localidade/0/ranking/nome",
+    "sha256": "059a7890222a70469cc5d827989bca7544cf9a63b95067b0cf8f3a3395a13933",
+    "bytes": 1932803,
     "pinned": "2026-12-02"
   }
 }
