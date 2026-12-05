@@ -55,6 +55,10 @@ export const SPRITES = {
 		rows: ['GG...GG', 'GGG.GGG', '.GGgGG.', '...g...', '...g...'],
 		pal: { G: '#8ad65a', g: '#2f7a3a' }
 	},
+	share: {
+		rows: ['....k....', '...kkk...', '..k.k.k..', '....k....', 'kk..k..kk', 'k.......k', 'k.......k', 'k.......k', 'kkkkkkkkk'],
+		pal: { k: INK }
+	},
 	heart: {
 		rows: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
 		pal: { r: '#ff5d73', R: '#ffd1d8' }

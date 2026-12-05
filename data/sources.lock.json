@@ -9,16 +9,16 @@
   "ssa_life_table": {
     "file": "ssa_life_table.html",
     "url": "https://www.ssa.gov/oact/STATS/table4c6.html",
-    "sha256": "b55dadc8a305314aa0de0689f509e5b35ba88fc6179a98d283d183dd85e34408",
-    "bytes": 57037,
-    "pinned": "2026-11-29"
+    "sha256": "ee3df4c5c5843d4fe7a1a0d7dc4518fabce5d456d53b6ed4a3bda2cb2c4724cb",
+    "bytes": 56600,
+    "pinned": "2026-12-05"
   },
   "ssa_births": {
     "file": "ssa_births.html",
     "url": "https://www.ssa.gov/oact/babynames/numberUSbirths.html",
-    "sha256": "27c06819818087aed409ca86fd7ab520abcbbfaecfcb57773fcf7c4f6fd7a80a",
-    "bytes": 44022,
-    "pinned": "2026-11-29"
+    "sha256": "19b029ccc19e6a09862b4b1c1ec85e625fe46ac08a6232bf90e5f3fbc5e14ef3",
+    "bytes": 42674,
+    "pinned": "2026-12-05"
   },
   "naampy": {
     "file": "naampy_v2_x100.csv.gz",
@@ -250,5 +250,19 @@
     "sha256": "059a7890222a70469cc5d827989bca7544cf9a63b95067b0cf8f3a3395a13933",
     "bytes": 1932803,
     "pinned": "2026-12-02"
+  },
+  "statbel_f": {
+    "file": "TA_POP_2017_F.xlsx",
+    "url": "https://statbel.fgov.be/en/open-data/first-names-total-population-municipality",
+    "sha256": "b4b39056d9248180d74f3ae731f3942b2db49cb9628b3ed2487e1eae87686516",
+    "bytes": 5626218,
+    "pinned": "2026-12-05"
+  },
+  "statbel_m": {
+    "file": "TA_POP_2017_M.xlsx",
+    "url": "https://statbel.fgov.be/en/open-data/first-names-total-population-municipality",
+    "sha256": "e5c25adcdad74b3f9bea91c580ffbb5a4ac123f78b53b53b99c4e40dcfb702e6",
+    "bytes": 3802816,
+    "pinned": "2026-12-05"
   }
 }
