@@ -4,6 +4,8 @@
 	import '@fontsource/instrument-serif/400-italic.css';
 	import '@fontsource-variable/inter';
 	import { onMount } from 'svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 	import { find } from '#lib/find.ts';
 	import { sig } from '#lib/format.ts';
 	import { renderCard } from '#lib/card.ts';
@@ -48,6 +50,7 @@
 	let country = $state<Country>('in');
 	let found = $state<{ name: FirstName; result: Result; perFlower: number; country: Country } | null>(null);
 	let shown = $state(false);
+	const tally = new Tween(0, { easing: cubicOut }); // counts the odds up from 0 on reveal
 	let bubble = $state('psst… plant a name');
 	let card = $state<{ file: File; url: string } | null>(null);
 	let cardFailed = $state(false);
@@ -100,7 +103,9 @@
 			bubble = 'glug glug…';
 			await garden.plant(n, result.tier);
 			bubble = `${TIERS[result.tier]}!`;
+			tally.set(0, { duration: 0 });
 			shown = true;
+			tally.set(population(c) / result.count, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400 });
 			makeCard(name, result, c);
 		} catch (err) {
 			error = (err as Error).message;
@@ -118,6 +123,8 @@
 	};
 
 	const population = (c: Country) => COUNTRIES[c].population;
+	const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 2 }).format;
+	const SURE = { low: 'a rough guess from sparse data', medium: 'a fair estimate', high: 'counted from full birth records' };
 
 	async function makeCard(name: FirstName, result: Result, c: Country) {
 		const id = ++run;
@@ -205,19 +212,26 @@
 	</div>
 
 	<main>
+		<div class="top">
 		<section class="hero" aria-live="polite">
-			{#if found && shown}
+			<!-- Intro and result share one grid cell, so the hero keeps the taller one's height and nothing below moves. -->
+			<div class="swap">
+			<div class:off={found && shown}>
+				<p class="kicker">The name garden</p>
+				<h1>How many people<br />share your <em>name?</em></h1>
+				<p class="sub">Plant your first name. We’ll grow one flower for everyone {PLACE[country]} who shares it.</p>
+			</div>
+			{#if found}
+			<div class:off={!shown}>
 				<p class="kicker who">{found.name.display}, you’re</p>
-				<h1 class="odds"><em>one in</em> <span>{odds(population(found.country) / found.result.count)}</span></h1>
+				<h1 class="odds" style="--n: {odds(population(found.country) / found.result.count).length + 1}"><span>1</span> <em>in</em> <span aria-hidden="true">{odds(Math.round(tally.current))}</span><span class="sr">{odds(population(found.country) / found.result.count)}</span></h1>
 				<p class="sub">
 					About <b>{sig(found.result.count)}</b> {found.result.count < 1.5 ? 'person' : 'people'} alive {PLACE[found.country]}
 					{found.result.count < 1.5 ? 'is' : 'are'} named {found.name.display}.					{#if found.name.skippedInitial}<br /><small>We skipped the initial and used your first full name.</small>{/if}
 				</p>
-			{:else}
-				<p class="kicker">The name garden</p>
-				<h1>How many people<br />share your <em>name?</em></h1>
-				<p class="sub">Plant your first name. We’ll grow one flower for everyone {PLACE[country]} who shares it.</p>
+			</div>
 			{/if}
+			</div>
 
 			<div class="where" role="radiogroup" aria-label="Country">
 				{#each Object.entries(COUNTRIES) as [c, { label }]}
@@ -238,6 +252,17 @@
 			</form>
 			{#if error}<p class="error" role="alert">{error}</p>{/if}
 		</section>
+		<aside class="peek" class:off={!(found && shown)}>
+				<button class="thumb px" onclick={canShare ? share : download} disabled={!card}
+					aria-label={canShare ? 'Share your card' : 'Download your card'}>
+					{#if card}<img src={card.url} alt="" />{/if}
+				</button>
+				<p class="flaunt">
+					<Sprite sprite={SPRITES.share} scale={2} />
+					<span>Flaunt your name<small>{canShare ? 'tap to share' : 'tap to save'} · made for IG &amp; X</small></span>
+				</p>
+			</aside>
+		</div>
 
 		<section class="plot">
 			<p class="bubble px" aria-hidden="true">{bubble}</p>
@@ -259,6 +284,21 @@
 						<p class="line">{LINES[found.result.tier]}</p>
 						<p class="rarer">Rarer than <b>{Math.round(found.result.rarerThan * 100)}%</b> of people</p>
 					</div>
+				</div>
+				<div class="stat px">
+					<p class="band">Rank</p>
+					<b>{found.result.rank ? `#${found.result.rank.toLocaleString('en-US')}` : 'Unlisted'}</b>
+					<p>{found.result.rank ? `most common name ${PLACE[found.country]}` : 'too rare for the official lists'}</p>
+				</div>
+				<div class="stat px">
+					<p class="band">Range</p>
+					<b>{compact(found.result.low)}–{compact(found.result.high)}</b>
+					<p>people, low to high estimate</p>
+				</div>
+				<div class="stat px">
+					<p class="band">Confidence</p>
+					<b>{found.result.confidence}</b>
+					<p>{SURE[found.result.confidence]}</p>
 				</div>
 			</section>
 		{/if}
@@ -414,6 +454,62 @@
 		padding: clamp(8px, 2vh, 24px) 0 16px;
 		max-width: 46rem;
 	}
+	.swap {
+		display: grid;
+	}
+	.swap > * {
+		grid-area: 1 / 1;
+	}
+	.off {
+		visibility: hidden;
+	}
+	.top {
+		display: grid;
+		grid-template-columns: minmax(0, 46rem) auto;
+		justify-content: space-between;
+		gap: 32px;
+	}
+	.peek {
+		align-self: end;
+		display: grid;
+		justify-items: center;
+		gap: 16px;
+		margin: 0 24px 72px 0;
+	}
+	.flaunt {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0;
+		font: 700 1.05rem/1.1 var(--px);
+	}
+	.flaunt small {
+		display: block;
+		margin-top: 4px;
+		font: 400 0.65rem/1 'Silkscreen', monospace;
+		text-transform: uppercase;
+		color: #7a6a52;
+	}
+	.thumb {
+		--sh: var(--tier);
+		width: 140px;
+		aspect-ratio: 4 / 5;
+		padding: 0;
+		border: 0;
+		background: #fffaf0;
+		cursor: pointer;
+		transform: rotate(4deg);
+		transition: transform 200ms steps(3);
+	}
+	.thumb:hover,
+	.thumb:focus-visible {
+		transform: rotate(0) scale(1.05);
+	}
+	.thumb img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
 	.kicker {
 		margin: 0 0 8px;
 		font: 400 0.8rem/1 'Silkscreen', monospace;
@@ -437,15 +533,21 @@
 		color: #1f6f5c;
 		text-shadow: none;
 	}
+	h1.odds {
+		container-type: inline-size;
+		display: flex;
+		align-items: baseline;
+		white-space: nowrap;
+		column-gap: 0.25em;
+	}
 	h1.odds em {
-		display: block;
-		font-size: 0.5em;
+		font: 500 0.5em/1 'Inter Variable', system-ui, sans-serif;
 		color: var(--ink);
 	}
 	h1.odds span {
 		color: var(--tier);
 		text-shadow: 4px 4px 0 var(--ink);
-		font: 400 0.95em/1.1 var(--num);
+		font: 400 min(1.6em, (100cqi - 4rem) / (var(--n) * 0.62)) / 1 var(--num); /* fit the final number on one line */
 	}
 	.sub {
 		margin: 10px 0 0;
@@ -576,8 +678,8 @@
 
 	.cards {
 		display: grid;
-		grid-template-columns: minmax(0, 20rem);
-		gap: 44px;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 32px;
 		align-items: start;
 		margin-top: 32px;
 		opacity: 0;
@@ -649,6 +751,30 @@
 		padding: 12px;
 		border-top: 4px dashed #e2d3b1;
 		font-size: 0.9rem;
+	}
+
+	.stat {
+		align-self: stretch;
+		margin-bottom: 16px;
+		display: flex;
+		flex-direction: column;
+		background: #fffaf0;
+		text-align: center;
+	}
+	.stat b {
+		margin: auto 12px 0;
+		padding-top: 18px;
+		font: 400 1.9rem/1.1 var(--num);
+		color: var(--tier);
+		text-shadow: 2px 2px 0 var(--ink);
+		text-transform: capitalize;
+		overflow-wrap: anywhere;
+	}
+	.stat p:last-child {
+		margin: 8px 14px auto;
+		padding-bottom: 18px;
+		font-size: 0.85rem;
+		color: #7a6a52;
 	}
 
 	.share {
@@ -802,6 +928,20 @@
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 40px;
+		}
+		.top {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+		}
+		.peek {
+			grid-auto-flow: column;
+			justify-content: start;
+			align-items: center;
+			gap: 20px;
+			margin: 24px 0 32px;
+		}
+		.thumb {
+			width: 56px;
 		}
 		.share {
 			grid-template-columns: minmax(0, 1fr);
